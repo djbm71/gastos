@@ -1,6 +1,6 @@
 {
-  "name": "Cuentas de casa",
-  "short_name": "Cuentas",
+  "name": "Gastos comunes",
+  "short_name": "Gastos",
   "description": "Gastos de casa: quién ha gastado qué y cuánto hay que compensar.",
   "lang": "es",
   "start_url": "./",

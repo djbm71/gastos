@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cuentas de casa</title>
+<title>Gastos comunes</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cuentas">
+<meta name="apple-mobile-web-app-title" content="Gastos">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1217" media="(prefers-color-scheme: dark)">
@@ -39,8 +39,18 @@ h2{font-size:20px;margin:0 0 10px;font-weight:600;line-height:1.2}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--p1);outline-offset:2px}
-header.band{border-bottom:1px solid var(--line);padding-bottom:12px;padding-top:max(16px,calc(env(safe-area-inset-top) + 8px))}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header.band{border-bottom:1px solid var(--line);padding-bottom:14px;padding-top:calc(env(safe-area-inset-top) + 34px);
+  background:linear-gradient(180deg,color-mix(in oklab,var(--p1) 9%,var(--bg)) 0%,var(--bg) 100%)}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;width:100%}
+.brand h1{font-size:clamp(32px,5vw,46px);letter-spacing:-.01em}
+.emb{display:flex;align-items:center}
+.tile{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;box-shadow:0 6px 16px -6px #0b4f8a66,inset 0 1px 0 #fff3}
+.tile svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.th{background:linear-gradient(160deg,color-mix(in oklab,var(--p1) 80%,#fff),var(--p1));transform:rotate(-7deg)}
+.te{background:linear-gradient(160deg,color-mix(in oklab,var(--p2) 80%,#fff),var(--p2));transform:rotate(7deg) translate(-6px,6px);box-shadow:0 6px 16px -6px #c1121f66,inset 0 1px 0 #fff3;outline:3px solid var(--bg)}
+@media(prefers-reduced-motion:no-preference){.emb .tile{transition:transform .3s}.brand:hover .th{transform:rotate(-11deg)}.brand:hover .te{transform:rotate(11deg) translate(-4px,6px)}}
+.top{display:flex;flex-direction:column;align-items:center;gap:16px}
+.top .nav{justify-content:center;max-width:620px;width:100%}
 .nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .nav .lbl{font-size:19px;font-weight:600;min-width:9.5em;text-align:center;white-space:nowrap}
 .ib{min-width:44px;height:44px;border:1px solid var(--line);background:var(--field);border-radius:10px;font-size:20px}
@@ -154,7 +164,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
 .warnbox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
 .help{margin-top:12px;font-size:15px}.help summary{color:var(--p1);padding:6px 0;font-weight:600}.help li{margin:4px 0}
 .vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
-.pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px;background:var(--field);color:var(--mut);margin-top:8px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px;background:var(--field);color:var(--mut);margin-top:-4px}
 .pill.err{color:var(--p2);border-color:currentColor}
 #invtxt{font-size:14px!important}
 [hidden]{display:none!important}
@@ -165,9 +175,9 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div>
-      <h1>Cuentas de casa</h1>
-      <div class="mut sm">Quién ha gastado qué, y cuánto hay que compensar.</div>
+    <div class="brand">
+      <div class="emb"><span class="tile th"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4.2l8.5 7"/><path d="M5.8 9.6v9.9h12.4V9.6"/><path d="M10 19.5v-4.8a2 2 0 0 1 4 0v4.8"/></svg></span><span class="tile te"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.6a7 7 0 1 0 0 10.8"/><path d="M4.6 10.2h9.2M4.6 13.8h9.2"/></svg></span></div>
+      <h1>Gastos comunes</h1>
       <button class="pill" id="syncb" hidden>Sincronizar</button>
     </div>
     <div class="nav" id="navbox">
@@ -207,7 +217,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
     <h2>Elige una contraseña</h2>
     <p class="mut">Abre la app y cifra vuestros gastos. Dásela solo a quien vaya a usarla. El iPhone te ofrecerá guardarla en el llavero para abrir con Face ID.</p>
     <p class="warnbox"><b>Si la olvidáis, nadie puede recuperar los datos</b>, ni siquiera quien hizo la app. Por eso conviene exportar el CSV de vez en cuando.</p>
-    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes" readonly tabindex="-1" aria-hidden="true">
     <label class="lab" for="pw1">Contraseña (mínimo 8 caracteres)</label><input type="password" id="pw1" name="password" autocomplete="new-password">
     <label class="lab" for="pw2">Repítela</label><input type="password" id="pw2" autocomplete="new-password">
     <div class="gbtns"><button class="btn pri big" type="submit">Continuar</button></div>
@@ -222,7 +232,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
     <details class="help"><summary>¿Cómo consigo estos datos?</summary><ol>
       <li>En github.com crea un repositorio nuevo llamado <b>gastos-datos</b>, marcado como <b>Private</b> y con «Add README».</li>
       <li>Ve a <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
-      <li>Ponle un nombre («Cuentas de casa») y en «Expiration» elige el plazo más largo que te deje.</li>
+      <li>Ponle un nombre («Gastos comunes») y en «Expiration» elige el plazo más largo que te deje.</li>
       <li>En «Repository access» elige <b>Only select repositories</b> y marca <b>gastos-datos</b>.</li>
       <li>En «Permissions → Repository permissions», pon <b>Contents</b> en <b>Read and write</b>.</li>
       <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí. En «Repositorio» escribe <b>tuusuario/gastos-datos</b>.</li></ol></details>
@@ -235,15 +245,15 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
     <p class="mut">Pega el código que te han enviado y escribe la contraseña de las cuentas.</p>
     <label class="lab" for="jcode">Código de invitación</label><textarea id="jcode" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <div class="gbtns" style="margin:6px 0 4px"><button type="button" class="btn" id="jpaste">Pegar</button><button type="button" class="btn" id="jcopy" hidden>Copiar código</button></div>
-    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes" readonly tabindex="-1" aria-hidden="true">
     <label class="lab" for="jpw">Contraseña</label><input type="password" id="jpw" name="password" autocomplete="current-password">
     <div class="gbtns"><button class="btn pri big" type="submit">Unirme</button><button class="btn big" type="button" id="j-back">Volver</button></div>
   </form>
 
   <form id="g-lock" hidden>
-    <h2>Cuentas de casa</h2>
+    <h2>Hola de nuevo</h2>
     <p class="mut" id="lockhint">Escribe la contraseña para abrir.</p>
-    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes" readonly tabindex="-1" aria-hidden="true">
     <label class="lab" for="lpw">Contraseña</label><input type="password" id="lpw" name="password" autocomplete="current-password">
     <div class="gbtns"><button class="btn pri big" type="submit">Abrir</button></div>
     <details class="help"><summary>He olvidado la contraseña</summary>
@@ -255,7 +265,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
   <form id="g-repw" hidden>
     <h2>La contraseña ha cambiado</h2>
     <p class="mut">Alguien la ha cambiado desde otro teléfono. Escribe la nueva para seguir viendo los gastos compartidos.</p>
-    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes" readonly tabindex="-1" aria-hidden="true">
     <label class="lab" for="rpw">Contraseña nueva</label><input type="password" id="rpw" name="password" autocomplete="current-password">
     <div class="gbtns"><button class="btn pri big" type="submit">Continuar</button></div>
   </form>
@@ -365,7 +375,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
       <div>
         <span class="lab">Seguridad</span>
         <form id="chpw">
-          <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+          <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes" readonly tabindex="-1" aria-hidden="true">
           <input type="password" id="np1" name="password" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña" style="margin-bottom:8px">
           <input type="password" id="np2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la nueva contraseña" style="margin-bottom:8px">
           <button class="btn" type="submit">Cambiar contraseña</button>
@@ -441,7 +451,7 @@ async function makeLocalKey(){lk=null;if(!fid||!prfB||!key)return;const raw=rawO
   const base=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveKey']);
   lk=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:b64d(saltB),info:te.encode('cuentas-casa/faceid')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function fidCreate(){const psalt=rnd(32);
-  const c=await navigator.credentials.create({publicKey:{rp:{name:'Cuentas de casa',id:location.hostname},user:{id:rnd(16),name:'Cuentas de casa',displayName:'Cuentas de casa'},challenge:rnd(32),
+  const c=await navigator.credentials.create({publicKey:{rp:{name:'Gastos comunes',id:location.hostname},user:{id:rnd(16),name:'Gastos comunes',displayName:'Gastos comunes'},challenge:rnd(32),
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'preferred',userVerification:'required'},timeout:120000,extensions:{prf:{eval:{first:psalt}}}}});
   const x=c.getClientExtensionResults?c.getClientExtensionResults():{};if(!x.prf||x.prf.enabled===false)throw new Error('noprf');
   return {f:{cred:b64e(c.rawId),psalt:b64e(psalt)},first:x.prf.results&&x.prf.results.first?new Uint8Array(x.prf.results.first):null}}
@@ -895,7 +905,7 @@ $('#soff').onclick=()=>{if(Date.now()-offArm>4000){offArm=Date.now();$('#soff').
   conn=null;persist(true);$('#soff').textContent='Desconectar';setSync('off');renderPeople();toast('Desconectado. Los gastos siguen en este iPhone.')};
 $('#sinv').onclick=async()=>{if(!conn)return;const e=await enc(key,{repo:conn.repo,token:conn.token});
   const code=`CC1.${b64u(saltB)}.${b64u(e.iv)}.${b64u(e.ct)}`,url=location.origin+location.pathname;
-  $('#invtxt').value=`Te invito a «Cuentas de casa» para que veamos los mismos gastos.\n\n1. Abre ${url} en Safari.\n2. Pulsa Compartir → «Añadir a pantalla de inicio».\n3. Abre la app desde el icono, elige «Unirme con una invitación» y pega este código:\n\n${code}\n\nLa contraseña te la digo aparte.`;
+  $('#invtxt').value=`Te invito a «Gastos comunes» para que veamos los mismos gastos.\n\n1. Abre ${url} en Safari.\n2. Pulsa Compartir → «Añadir a pantalla de inicio».\n3. Abre la app desde el icono, elige «Unirme con una invitación» y pega este código:\n\n${code}\n\nLa contraseña te la digo aparte.`;
   $('#invbox').hidden=false;$('#invbox').scrollIntoView({block:'nearest'})};
 $('#invshare').onclick=async()=>{const text=$('#invtxt').value;try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Copiado: pégalo en WhatsApp o Mensajes.')}catch(e){toast('Mantén pulsado el texto para copiarlo.')}};
@@ -962,10 +972,10 @@ $('#fin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   try{const r=importCSV(await f.text());changed();toast(`${r.added} gastos importados${r.updated?`, ${r.updated} actualizados`:''}.`)}catch(err){toast(err.message||'No se pudo leer el archivo.')}};
 $('#imp').onclick=()=>$('#fin').click();
 async function exportCSV(){
-  const name=`gastos-casa-${NOW.getFullYear()}-${pad(NOW.getMonth()+1)}-${pad(NOW.getDate())}.csv`;
+  const name=`gastos-comunes-${NOW.getFullYear()}-${pad(NOW.getMonth()+1)}-${pad(NOW.getDate())}.csv`;
   const file=new File([toCSV()],name,{type:'text/csv'});
   const ok=()=>{prefs.lastExport=Date.now();savePrefs();applyState();render();toast('Copia exportada: '+name)};
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia de Cuentas de casa'});return ok()}}catch(e){if(e.name==='AbortError')return;}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia de Gastos comunes'});return ok()}}catch(e){if(e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok();
 }
 $('#exp').onclick=$('#bkexp').onclick=exportCSV;
