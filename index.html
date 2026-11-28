@@ -143,13 +143,20 @@ svg text{font-family:ui-serif,"New York",Georgia,serif}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .set label,.lab{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
-.set input,.set textarea,#setup input{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;font-size:16px;min-height:44px}
+.set input,.set textarea,#gate input,#gate textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;font-size:16px;min-height:44px}
 .set textarea{min-height:180px}
 .prow2{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .prow2 .dot{width:14px;height:14px;border-radius:99px;flex:none}
 footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
-#setup{max-width:520px;margin:0 auto}
-#setup h2{font-size:26px}
+.gbox{max-width:520px;margin:0 auto}.gbox h2{font-size:26px}.gbox .lab{margin-top:12px}
+.gbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn.big{min-height:50px;font-size:17px;flex:1 1 220px}
+.step{font-size:13px;color:var(--mut);margin:0 0 4px}.gmsg{color:var(--p2);font-weight:600;min-height:1.4em;margin-top:12px}
+.warnbox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.help{margin-top:12px;font-size:15px}.help summary{color:var(--p1);padding:6px 0;font-weight:600}.help li{margin:4px 0}
+.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px;background:var(--field);color:var(--mut);margin-top:8px}
+.pill.err{color:var(--p2);border-color:currentColor}
+#invtxt{font-size:14px!important}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -161,6 +168,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
     <div>
       <h1>Cuentas de casa</h1>
       <div class="mut sm">Quién ha gastado qué, y cuánto hay que compensar.</div>
+      <button class="pill" id="syncb" hidden>Sincronizar</button>
     </div>
     <div class="nav" id="navbox">
       <div class="tabs" role="tablist">
@@ -175,16 +183,86 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
 </div></header>
 
 <main>
-<section class="band" id="setup" hidden>
-  <h2>¿Quiénes compartís los gastos?</h2>
-  <p class="mut">Escribe el nombre de cada persona. Podrás cambiarlos o añadir más después, en Ajustes.</p>
-  <div id="sp"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-    <button class="btn" id="spadd">+ Añadir otra persona</button>
-    <button class="btn pri" id="spgo">Empezar</button>
+<section class="band" id="gate" hidden><div class="gbox">
+  <p class="bar" id="a2hs" hidden>Antes de empezar, añade la app a la pantalla de inicio: pulsa <b>Compartir</b> → <b>«Añadir a pantalla de inicio»</b> y ábrela desde el icono. Si empiezas aquí, en Safari, tus datos se quedarán en Safari y no en la app.</p>
+
+  <div id="g-welcome" hidden>
+    <h2>Te damos la bienvenida</h2>
+    <p class="mut">Apuntad los gastos de casa y mirad al final de mes quién debe cuánto a quién.</p>
+    <div class="gbtns"><button class="btn pri big" id="gw-new" type="button">Empezar unas cuentas nuevas</button>
+    <button class="btn big" id="gw-join" type="button">Unirme con una invitación</button></div>
   </div>
-  <p class="sm mut" style="margin-top:22px">¿Ya tienes una copia en CSV? <button class="btn" id="spimp" style="margin-left:6px">Importar CSV</button></p>
-</section>
+
+  <div id="g-people" hidden>
+    <p class="step">Paso 1 de 3</p>
+    <h2>¿Quiénes compartís los gastos?</h2>
+    <p class="mut">Escribe el nombre de cada persona. Podrás cambiarlos o añadir más después.</p>
+    <div id="sp"></div>
+    <div class="gbtns"><button class="btn" id="spadd" type="button">+ Añadir otra persona</button>
+    <button class="btn pri big" id="gp-next" type="button">Continuar</button></div>
+  </div>
+
+  <form id="g-pw" hidden>
+    <p class="step">Paso 2 de 3</p>
+    <h2>Elige una contraseña</h2>
+    <p class="mut">Abre la app y cifra vuestros gastos. Dásela solo a quien vaya a usarla. El iPhone te ofrecerá guardarla en el llavero para abrir con Face ID.</p>
+    <p class="warnbox"><b>Si la olvidáis, nadie puede recuperar los datos</b>, ni siquiera quien hizo la app. Por eso conviene exportar el CSV de vez en cuando.</p>
+    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <label class="lab" for="pw1">Contraseña (mínimo 8 caracteres)</label><input type="password" id="pw1" name="password" autocomplete="new-password">
+    <label class="lab" for="pw2">Repítela</label><input type="password" id="pw2" autocomplete="new-password">
+    <div class="gbtns"><button class="btn pri big" type="submit">Continuar</button></div>
+  </form>
+
+  <form id="g-gh" hidden>
+    <p class="step" id="gh-step">Paso 3 de 3</p>
+    <h2>Compartir entre teléfonos</h2>
+    <p class="mut">Para que varios teléfonos vean los mismos gastos, se guardan <b>cifrados</b> en un repositorio privado de tu cuenta de GitHub. Sin la contraseña son ilegibles.</p>
+    <label class="lab" for="ghrepo">Repositorio privado</label><input id="ghrepo" placeholder="usuario/gastos-datos" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="lab" for="ghtok">Token de acceso</label><input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <details class="help"><summary>¿Cómo consigo estos datos?</summary><ol>
+      <li>En github.com crea un repositorio nuevo llamado <b>gastos-datos</b>, marcado como <b>Private</b> y con «Add README».</li>
+      <li>Ve a <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+      <li>Ponle un nombre («Cuentas de casa») y en «Expiration» elige el plazo más largo que te deje.</li>
+      <li>En «Repository access» elige <b>Only select repositories</b> y marca <b>gastos-datos</b>.</li>
+      <li>En «Permissions → Repository permissions», pon <b>Contents</b> en <b>Read and write</b>.</li>
+      <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí. En «Repositorio» escribe <b>tuusuario/gastos-datos</b>.</li></ol></details>
+    <div class="gbtns"><button class="btn pri big" type="submit">Conectar</button>
+    <button class="btn big" type="button" id="gh-skip">Ahora no, solo en este iPhone</button></div>
+  </form>
+
+  <form id="g-join" hidden>
+    <h2>Unirme con una invitación</h2>
+    <p class="mut">Pega el código que te han enviado y escribe la contraseña de las cuentas.</p>
+    <label class="lab" for="jcode">Código de invitación</label><textarea id="jcode" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="gbtns" style="margin:6px 0 4px"><button type="button" class="btn" id="jpaste">Pegar</button><button type="button" class="btn" id="jcopy" hidden>Copiar código</button></div>
+    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <label class="lab" for="jpw">Contraseña</label><input type="password" id="jpw" name="password" autocomplete="current-password">
+    <div class="gbtns"><button class="btn pri big" type="submit">Unirme</button><button class="btn big" type="button" id="j-back">Volver</button></div>
+  </form>
+
+  <form id="g-lock" hidden>
+    <h2>Cuentas de casa</h2>
+    <p class="mut" id="lockhint">Escribe la contraseña para abrir.</p>
+    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <label class="lab" for="lpw">Contraseña</label><input type="password" id="lpw" name="password" autocomplete="current-password">
+    <div class="gbtns"><button class="btn pri big" type="submit">Abrir</button></div>
+    <details class="help"><summary>He olvidado la contraseña</summary>
+      <p class="sm">Si has borrado la llave de acceso de Face ID del iPhone, tampoco se podrá abrir: usa el botón de abajo y vuelve a unirte con una invitación desde el otro teléfono.</p>
+      <p class="sm">La contraseña no se puede recuperar. Si otro teléfono todavía la tiene abierta, desde allí podéis cambiarla en Ajustes o enviarte una invitación nueva. Si no, puedes borrar los datos de este iPhone y empezar de cero (y luego importar tu última copia CSV).</p>
+      <button type="button" class="btn warn" id="lreset">Borrar los datos de este iPhone</button></details>
+  </form>
+
+  <form id="g-repw" hidden>
+    <h2>La contraseña ha cambiado</h2>
+    <p class="mut">Alguien la ha cambiado desde otro teléfono. Escribe la nueva para seguir viendo los gastos compartidos.</p>
+    <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+    <label class="lab" for="rpw">Contraseña nueva</label><input type="password" id="rpw" name="password" autocomplete="current-password">
+    <div class="gbtns"><button class="btn pri big" type="submit">Continuar</button></div>
+  </form>
+
+  <p class="gmsg" id="gmsg" role="alert"></p>
+</div></section>
+
 
 <section class="band" id="vmes"><div class="wrap">
   <div class="bar" id="bkbar" hidden><span id="bktxt" style="flex:1 1 240px"></span><button class="btn pri" id="bkexp">Exportar CSV</button><button class="btn" id="bkno" aria-label="Recordármelo más tarde">Más tarde</button></div>
@@ -268,6 +346,35 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
         <div id="plist"></div>
         <button class="btn" id="padd">+ Añadir persona</button>
       </div>
+      <div>
+        <span class="lab">Compartir entre teléfonos</span>
+        <p class="sm" id="syncinfo"></p>
+        <div id="sync-on" class="gbtns">
+          <button class="btn pri" id="sinv">Invitar a otro teléfono</button>
+          <button class="btn" id="snow">Sincronizar ahora</button>
+          <button class="btn" id="stok">Cambiar token</button>
+          <button class="btn warn" id="soff">Desconectar</button>
+        </div>
+        <div id="sync-off"><button class="btn pri" id="scon">Conectar con GitHub</button></div>
+        <div id="invbox" hidden>
+          <p class="sm">Envía este mensaje a la otra persona. <b>La contraseña díselo aparte</b> (en persona o por llamada), nunca en el mismo mensaje.</p>
+          <textarea id="invtxt" readonly rows="7"></textarea>
+          <div class="gbtns"><button class="btn pri" id="invshare">Enviar…</button><button class="btn" id="invcopy">Copiar</button></div>
+        </div>
+      </div>
+      <div>
+        <span class="lab">Seguridad</span>
+        <form id="chpw">
+          <input class="vh" type="text" name="username" autocomplete="username" value="Cuentas de casa" readonly tabindex="-1" aria-hidden="true">
+          <input type="password" id="np1" name="password" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña" style="margin-bottom:8px">
+          <input type="password" id="np2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la nueva contraseña" style="margin-bottom:8px">
+          <button class="btn" type="submit">Cambiar contraseña</button>
+        </form>
+        <div style="margin-top:14px"><p class="sm" id="fidinfo"></p>
+          <div class="gbtns" style="margin-top:6px"><button class="btn pri" id="fidon">Activar Face ID</button><button class="btn" id="fidoff" hidden>Desactivar Face ID</button></div></div>
+        <p class="sm mut">La app se bloquea sola tras 5 minutos en segundo plano.</p>
+        <div class="gbtns"><button class="btn" id="lockb">Bloquear ahora</button><button class="btn warn" id="forget">Olvidar este iPhone</button></div>
+      </div>
       <div><label for="tl">Tipos de gasto (uno por línea)</label><textarea id="tl"></textarea>
         <button class="btn pri" id="savetipos" style="margin-top:8px">Guardar tipos</button></div>
       <div>
@@ -278,10 +385,9 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
         </div>
         <p class="sm mut" id="lastexp"></p>
         <p class="sm mut">Exportar guarda un archivo .csv (se abre con Excel o Numbers): elige «Guardar en Archivos». Importar añade los gastos de un CSV sin duplicar los que ya tienes.</p>
-        <button class="btn warn" id="wipe">Borrar todos los datos</button>
       </div>
     </div>
-    <p class="sm mut" style="margin-top:16px">Los gastos se guardan solo en este iPhone, dentro de la app: no se envían a ningún sitio. Ábrela siempre desde el icono de la pantalla de inicio, porque Safari y el icono guardan los datos por separado. La compensación se reparte a partes iguales entre todas las personas.</p>
+    <p class="sm mut" style="margin-top:16px">Los gastos se guardan cifrados con vuestra contraseña: en este iPhone y, si conectáis GitHub, en vuestro repositorio privado. Ábrela siempre desde el icono de la pantalla de inicio, porque Safari y el icono guardan los datos por separado. La compensación se reparte a partes iguales entre todas las personas.</p>
   </details>
 </div></footer>
 
@@ -302,22 +408,131 @@ const MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const pad=n=>String(n).padStart(2,'0');
 const NOW=new Date();
-const KEY='cuentas-casa-v2';
 const DEF_TIPOS=['Comida','Hogar','Combustible','Impuestos','Ocio','Salud','Ropa','Transporte','Extraescolares','Colegio','Servicios','Seguros','Regalos','Vacaciones','Derramas','Hipoteca','Alquiler','Otros'];
 let items=new Map();
 let cfg={people:[],tipos:DEF_TIPOS.slice(),lastExport:0,snooze:0};
-const st={y:NOW.getFullYear(),m:NOW.getMonth(),view:'mes',who:'',filtro:'',ftipo:'',tsel:'',tap:-1};
+const st={y:NOW.getFullYear(),m:NOW.getMonth(),view:'mes',who:'',filtro:'',ftipo:'',tsel:'',tap:-1,gate:''};
 let pendList=false,YD=null,lastPT='mouse';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
-/* ---------- almacenamiento en el propio iPhone ---------- */
-const clean=o=>({id:String(o.id),y:+o.y|0,m:Math.min(11,Math.max(0,+o.m|0)),q:String(o.q??''),desc:String(o.desc??'').slice(0,200),tipo:String(o.tipo??'').slice(0,60)||'Otros',imp:Math.round((+o.imp||0)*100)/100,ts:+o.ts||0});
-const cleanCfg=o=>({people:Array.isArray(o?.people)?o.people.filter(p=>p&&p.id).map(p=>({id:String(p.id),n:String(p.n||'').slice(0,30)||'Persona'})).slice(0,20):[],
-  tipos:Array.isArray(o?.tipos)&&o.tipos.length?o.tipos.map(t=>String(t).slice(0,60)).filter(Boolean).slice(0,60):DEF_TIPOS.slice(),lastExport:+o?.lastExport||0,snooze:+o?.snooze||0});
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){items=new Map((s.items||[]).map(o=>{const c=clean(o);return [c.id,c]}));cfg=cleanCfg(s.cfg)}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({items:[...items.values()],cfg}));return true}catch(e){toast('No se pudo guardar en el iPhone: exporta el CSV ahora.');return false}}
-const changed=()=>{save();render()};
-const store={add(it){items.set(it.id,it);changed()},upd(id,p){const it=items.get(id);if(it){Object.assign(it,p);changed()}},del(id){items.delete(id);changed()}};
+/* ---------- bóveda cifrada (AES-GCM, clave derivada de la contraseña) ---------- */
+const VAULT='cuentas-vault-v1',PREFS='cuentas-prefs',OLD='cuentas-casa-v2',ITER=600000;
+const te=new TextEncoder(),td=new TextDecoder();
+function b64e(buf){const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function b64d(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+const b64u=s=>s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return s};
+const rawOf=new WeakMap();
+async function deriveKey(pw,saltB){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB),iterations:ITER,hash:'SHA-256'},base,256);
+  const k=await crypto.subtle.importKey('raw',bits,{name:'AES-GCM'},false,['encrypt','decrypt']);rawOf.set(k,new Uint8Array(bits));return k}
+async function enc(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(obj)));return {iv:b64e(iv),ct:b64e(ct)}}
+async function dec(k,e){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(e.iv)},k,b64d(e.ct));return JSON.parse(td.decode(pt))}
+const newSalt=()=>b64e(crypto.getRandomValues(new Uint8Array(16)));
+
+let key=null,saltB='',oldKey=null,oldSalt='',conn=null,S=null;
+/* ---------- Face ID como segundo factor (llave de acceso con extensión PRF) ----------
+   En este iPhone los datos se cifran con una llave que mezcla la contraseña y un secreto que solo
+   entrega Face ID: sin las dos cosas no se pueden abrir. Lo compartido en GitHub sigue cifrado con la contraseña. */
+let fid=null,prfB=null,lk=null;
+const hasPK=!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function makeLocalKey(){lk=null;if(!fid||!prfB||!key)return;const raw=rawOf.get(key);const ikm=new Uint8Array(raw.length+prfB.length);ikm.set(raw);ikm.set(prfB,raw.length);
+  const base=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveKey']);
+  lk=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:b64d(saltB),info:te.encode('cuentas-casa/faceid')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function fidCreate(){const psalt=rnd(32);
+  const c=await navigator.credentials.create({publicKey:{rp:{name:'Cuentas de casa',id:location.hostname},user:{id:rnd(16),name:'Cuentas de casa',displayName:'Cuentas de casa'},challenge:rnd(32),
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'preferred',userVerification:'required'},timeout:120000,extensions:{prf:{eval:{first:psalt}}}}});
+  const x=c.getClientExtensionResults?c.getClientExtensionResults():{};if(!x.prf||x.prf.enabled===false)throw new Error('noprf');
+  return {f:{cred:b64e(c.rawId),psalt:b64e(psalt)},first:x.prf.results&&x.prf.results.first?new Uint8Array(x.prf.results.first):null}}
+async function fidGet(f){const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:b64d(f.cred)}],userVerification:'required',timeout:120000,extensions:{prf:{eval:{first:b64d(f.psalt)}}}}});
+  const x=a.getClientExtensionResults?a.getClientExtensionResults():{};const r=x.prf&&x.prf.results&&x.prf.results.first;if(!r)throw new Error('noprf');return new Uint8Array(r)}
+const fidErr=e=>e&&e.message==='noprf'?'Este iPhone no permite usar Face ID en apps web. Hace falta iOS 18 o superior.':e&&e.name==='NotAllowedError'?'Face ID cancelado.':'No se pudo usar Face ID.';
+let prefs={lastExport:0,snooze:0};try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREFS)||'{}')}}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem(PREFS,JSON.stringify(prefs))}catch(e){}};
+const clean=o=>({id:String(o.id),y:+o.y|0,m:Math.min(11,Math.max(0,+o.m|0)),q:String(o.q??''),desc:String(o.desc??'').slice(0,200),tipo:String(o.tipo??'').slice(0,60)||'Otros',imp:Math.round((+o.imp||0)*100)/100,ts:+o.ts||0,u:+o.u||+o.ts||1});
+const emptyState=()=>({items:{},del:{},people:[],pdel:{},tipos:DEF_TIPOS.slice(),tiposU:0});
+function cleanState(o){const s=emptyState();if(!o||typeof o!=='object')return s;
+  for(const [id,it] of Object.entries(o.items||{})){if(it&&typeof it==='object'){const c=clean({...it,id});s.items[c.id]=c}}
+  for(const [id,t] of Object.entries(o.del||{}))s.del[String(id)]=+t||0;
+  s.people=(Array.isArray(o.people)?o.people:[]).filter(p=>p&&p.id).map(p=>({id:String(p.id),n:String(p.n||'Persona').slice(0,30),u:+p.u||1,o:+p.o||0})).slice(0,20);
+  for(const [id,t] of Object.entries(o.pdel||{}))s.pdel[String(id)]=+t||0;
+  if(Array.isArray(o.tipos)&&o.tipos.length)s.tipos=o.tipos.map(t=>String(t).slice(0,60)).filter(Boolean).slice(0,60);
+  s.tiposU=+o.tiposU||0;return s}
+// Fusión de dos copias: por cada gasto gana el cambio más reciente; un borrado gana a lo que sea anterior
+function mergeState(a,b){const m=emptyState(),pick=(x,y)=>!x?y:!y?x:(y.u>x.u?y:x);
+  for(const id of new Set([...Object.keys(a.items),...Object.keys(b.items),...Object.keys(a.del),...Object.keys(b.del)])){
+    const d=Math.max(a.del[id]||0,b.del[id]||0);if(d)m.del[id]=d;const w=pick(a.items[id],b.items[id]);if(w&&w.u>d)m.items[id]={...w}}
+  const pa=Object.fromEntries(a.people.map(p=>[p.id,p])),pb=Object.fromEntries(b.people.map(p=>[p.id,p]));
+  for(const id of new Set([...Object.keys(pa),...Object.keys(pb),...Object.keys(a.pdel),...Object.keys(b.pdel)])){
+    const d=Math.max(a.pdel[id]||0,b.pdel[id]||0);if(d)m.pdel[id]=d;const w=pick(pa[id],pb[id]);if(w&&w.u>d)m.people.push({...w})}
+  m.people.sort((p,q)=>p.o-q.o);
+  const hi=b.tiposU>a.tiposU?b:a;m.tipos=hi.tipos.slice();m.tiposU=hi.tiposU;
+  for(const it of Object.values(m.items))if(!m.tipos.some(t=>t.toLowerCase()===it.tipo.toLowerCase()))m.tipos.push(it.tipo);
+  return m}
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+function applyState(){items=new Map(Object.values(S.items).map(i=>[i.id,i]));cfg.people=S.people.slice().sort((a,b)=>a.o-b.o);cfg.tipos=S.tipos;cfg.lastExport=prefs.lastExport;cfg.snooze=prefs.snooze}
+let persistT=null;
+function persist(now){clearTimeout(persistT);
+  const run=()=>{if(!key||!S||(fid&&!lk))return Promise.resolve();const k=fid?lk:key,body={S,conn},sb=saltB,f=fid;
+    return enc(k,body).then(e=>localStorage.setItem(VAULT,JSON.stringify({v:1,salt:sb,iter:ITER,...(f?{fid:f}:{}),...e}))).catch(()=>toast('No se pudo guardar en el iPhone: exporta el CSV.'))};
+  if(now)return run();persistT=setTimeout(run,300)}
+function commit(){applyState();render();persist();scheduleSync()}
+const changed=commit;
+const store={
+  add(it){it.u=Date.now();S.items[it.id]=it;commit()},
+  upd(id,p){const it=S.items[id];if(it){Object.assign(it,p,{u:Date.now()});commit()}},
+  del(id){delete S.items[id];S.del[id]=Date.now();commit()}};
+
+/* ---------- sincronización con un repositorio privado de GitHub ---------- */
+const API='https://api.github.com/repos/';
+let syncing=false,syncAgain=false,syncT=null,lastSync=0,syncState='off',syncMsg='';
+class GhErr extends Error{constructor(c,m){super(m);this.code=c}}
+const httpErr=s=>new GhErr(s===401?'token':s===403?'forbidden':s===404?'notfound':'http',
+  s===401?'El token de GitHub no es válido o ha caducado.':s===403?'El token no tiene permiso para escribir en el repositorio.':s===404?'No encuentro el repositorio: revisa el nombre y que el token tenga acceso a él.':'GitHub respondió con un error ('+s+').');
+function ghFetch(c,path,opt={}){return fetch(API+c.repo+path,{cache:'no-store',...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
+async function pull(c=conn){
+  const r=await ghFetch(c,'/contents/datos.enc');
+  if(r.status===404){const rr=await ghFetch(c,'');if(!rr.ok)throw httpErr(rr.status);return {sha:null,env:null}}
+  if(!r.ok)throw httpErr(r.status);
+  const j=await r.json();let txt=j.content?atob(String(j.content).replace(/\s/g,'')):'';
+  if(!txt&&j.sha){const r2=await ghFetch(c,'/git/blobs/'+j.sha);if(!r2.ok)throw httpErr(r2.status);txt=atob(String((await r2.json()).content).replace(/\s/g,''))}
+  let env=null;try{env=JSON.parse(txt)}catch(e){}
+  if(!env||env.app!=='cuentas-casa'||!env.salt||!env.iv||!env.ct)throw new GhErr('bad','El archivo datos.enc del repositorio no es de esta app.');
+  return {sha:j.sha,env}}
+async function sync(){
+  if(!conn||!key||!S)return;if(syncing){syncAgain=true;return}
+  syncing=true;setSync('busy');
+  try{
+    for(let n=0;;n++){
+      const {sha,env}=await pull();let remote=null;
+      if(env){const k=env.salt===saltB?key:(oldKey&&env.salt===oldSalt?oldKey:null);if(!k)throw new GhErr('pw','');
+        try{remote=cleanState(await dec(k,env))}catch(e){throw new GhErr('pw','')}}
+      if(!S)return;
+      const merged=remote?mergeState(S,remote):S;
+      if(canon(merged)!==canon(S)){S=merged;applyState();render();persist()}
+      if(remote&&env.salt===saltB&&canon(merged)===canon(remote))break;
+      const e2={app:'cuentas-casa',v:1,salt:saltB,iter:ITER,...await enc(key,S)};
+      const r=await ghFetch(conn,'/contents/datos.enc',{method:'PUT',body:JSON.stringify({message:'Actualizar gastos',content:btoa(JSON.stringify(e2)),...(sha?{sha}:{})})});
+      if((r.status===409||r.status===422)&&n<4)continue;
+      if(!r.ok)throw httpErr(r.status);
+      break}
+    oldKey=null;lastSync=Date.now();setSync('ok');
+  }catch(e){
+    if(e.code==='pw'){setSync('err','La contraseña ha cambiado en otro teléfono.');gate('repw')}
+    else if(e instanceof GhErr)setSync('err',e.message);
+    else setSync('err',navigator.onLine===false?'Sin conexión: se sincronizará cuando vuelva.':'No se pudo conectar con GitHub. Se reintentará.');
+  }finally{syncing=false;if(syncAgain){syncAgain=false;scheduleSync(300)}}
+}
+function scheduleSync(ms=2000){if(!conn||!key)return;clearTimeout(syncT);syncT=setTimeout(sync,ms)}
+function setSync(s,msg=''){syncState=s;syncMsg=msg;const b=$('#syncb');
+  b.hidden=!conn||!!st.gate;b.className='pill'+(s==='err'?' err':'');
+  b.textContent=s==='busy'?'Sincronizando…':s==='ok'?'✓ Sincronizado '+new Date(lastSync).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):s==='err'?'⚠ Sin sincronizar':'Sincronizar';
+  b.title=msg;if(s==='err'&&msg)$('#syncb').setAttribute('aria-label','Error de sincronización: '+msg);
+  renderSyncInfo()}
+function renderSyncInfo(){const i=$('#syncinfo');if(!i)return;
+  $('#sync-on').hidden=!conn;$('#sync-off').hidden=!!conn;
+  i.textContent=!conn?'Ahora mismo los gastos solo están en este iPhone.':`Conectado a ${conn.repo}. `+(syncState==='err'?syncMsg:lastSync?'Última sincronización: '+new Date(lastSync).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'')}
 
 /* ---------- ayudas ---------- */
 const parseImp=s=>{s=String(s).replace(/[€\s]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=+s;return isFinite(v)?Math.round(v*100)/100:NaN};
@@ -333,7 +548,7 @@ const all=()=>[...items.values()];
 const monthItems=()=>all().filter(i=>i.y===st.y&&i.m===st.m);
 const sums=list=>{const s={};P().forEach(p=>s[p.id]=0);list.forEach(i=>{s[i.q]=(s[i.q]||0)+i.imp});return s};
 const tot=s=>Object.values(s).reduce((a,b)=>a+b,0);
-function addTipo(t){if(tipoIdx(t)<0)cfg.tipos=[...cfg.tipos,t]}
+function addTipo(t){if(tipoIdx(t)<0){S.tipos=[...S.tipos,t];S.tiposU=Date.now();cfg.tipos=S.tipos}}
 function personFor(v){v=String(v||'').trim();if(!v)return null;const n=+v;if(/^\d+$/.test(v)&&n>=1&&n<=P().length)return P()[n-1].id;const f=P().find(p=>p.n.toLowerCase()===v.toLowerCase());return f?f.id:null}
 // Pagos mínimos para que todos hayan puesto lo mismo
 function transfers(paid){
@@ -361,9 +576,9 @@ document.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse';if(!e.
 
 /* ---------- pintar ---------- */
 function render(){
-  const setup=P().length<2;
-  $('#setup').hidden=!setup;$('#navbox').hidden=setup;$('#foot').hidden=setup;
-  if(setup){$('#vmes').hidden=true;$('#vanio').hidden=true;renderSetup();return}
+  const g=!!st.gate;
+  $('#gate').hidden=!g;$('#navbox').hidden=g;$('#foot').hidden=g;
+  if(g||!S||P().length<1){$('#vmes').hidden=true;$('#vanio').hidden=true;return}
   if(!P().some(p=>p.id===st.who))st.who=P()[0].id;
   $('#who').innerHTML=P().map(p=>`<button type="button" data-q="${esc(p.id)}" aria-pressed="${p.id===st.who}"${p.id===st.who?` style="background:${pcol(p.id)}"`:''}>${esc(p.n)}</button>`).join('');
   $('#tipos').innerHTML=cfg.tipos.map(t=>`<option value="${esc(t)}">`).join('');
@@ -517,7 +732,7 @@ $('#pasteadd').addEventListener('click',()=>{
   const lines=$('#pastebox').value.split(/\n/).map(l=>l.trim()).filter(Boolean);let ok=0,bad=0;const t0=Date.now();
   lines.forEach(l=>{const p=l.split(/\t|;/).map(x=>x.trim());const imp=parseImp(p[2]??'');if(!imp){bad++;return}
     const q=personFor(p[3])||st.who,tipo=normTipo(p[1]||'');addTipo(tipo);
-    const id=uid()+ok;items.set(id,{id,y:st.y,m:st.m,q,desc:p[0]||tipo,tipo,imp,ts:t0+ok});ok++});
+    const id=uid()+ok;S.items[id]={id,y:st.y,m:st.m,q,desc:p[0]||tipo,tipo,imp,ts:t0+ok,u:t0+ok};ok++});
   changed();
   $('#pastemsg').textContent=`${ok} añadido${ok===1?'':'s'}${bad?` · ${bad} línea${bad===1?'':'s'} sin importe válido`:''}.`;if(ok&&!bad)$('#pastebox').value='';
 });
@@ -567,33 +782,153 @@ for(const id of ['#s1','#s3']){const s=$(id);
     if(lastPT==='mouse'||st.tap===i)return openMonth(i);
     st.tap=i;drawBars();drawBal();monthTip(e,i)})}
 
-/* ---------- personas (primer uso y ajustes) ---------- */
-function renderSetup(){
-  const box=$('#sp');if(box.children.length)return;
-  for(let k=0;k<2;k++)addSetupRow();
-}
-function addSetupRow(){const n=$('#sp').children.length+1;const d=document.createElement('div');d.style.marginBottom='8px';d.innerHTML=`<input placeholder="Nombre de la persona ${n}" aria-label="Nombre de la persona ${n}" autocapitalize="words" maxlength="30">`;$('#sp').append(d);return d.firstChild}
-$('#spadd').onclick=()=>addSetupRow().focus();
-$('#spgo').onclick=()=>{const ns=[...$('#sp').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
-  if(ns.length<2)return toast('Escribe al menos dos nombres.');
-  cfg.people=ns.map(n=>({id:'p'+uid()+Math.random().toString(36).slice(2,4),n}));changed()};
+/* ---------- personas (ajustes) ---------- */
 function renderPeople(){
   const cnt={};all().forEach(i=>cnt[i.q]=(cnt[i.q]||0)+1);
-  $('#plist').innerHTML=P().map(p=>`<div class="prow2" data-pid="${esc(p.id)}"><span class="dot" style="background:${pcol(p.id)}"></span><input value="${esc(p.n)}" aria-label="Nombre" maxlength="30" autocapitalize="words" style="flex:1"><button class="btn" data-del="1" aria-label="Quitar a ${esc(p.n)}"${cnt[p.id]?` title="Tiene ${cnt[p.id]} gastos"`:''}>Quitar</button></div>`).join('');
-  $('#tl').value=cfg.tipos.join('\n');
+  $('#plist').innerHTML=P().map(p=>`<div class="prow2" data-pid="${esc(p.id)}"><span class="dot" style="background:${pcol(p.id)}"></span><input value="${esc(p.n)}" aria-label="Nombre" maxlength="30" autocapitalize="words" style="flex:1"><button class="btn" data-del="1" aria-label="Quitar a ${esc(p.n)}">Quitar</button></div>`).join('');
+  $('#tl').value=cfg.tipos.join('\n');renderSyncInfo();renderFid();
 }
-$('#ajustes').addEventListener('toggle',()=>{if($('#ajustes').open)renderPeople()});
-$('#plist').addEventListener('change',e=>{const r=e.target.closest('[data-pid]');if(!r||e.target.tagName!=='INPUT')return;const p=P().find(x=>x.id===r.dataset.pid),v=e.target.value.trim();if(!v){e.target.value=p.n;return}p.n=v;changed();toast('Nombre guardado')});
+$('#ajustes').addEventListener('toggle',()=>{if($('#ajustes').open)renderPeople();else $('#invbox').hidden=true});
+$('#plist').addEventListener('change',e=>{const r=e.target.closest('[data-pid]');if(!r||e.target.tagName!=='INPUT')return;const p=S.people.find(x=>x.id===r.dataset.pid),v=e.target.value.trim();if(!p)return;if(!v){e.target.value=p.n;return}p.n=v;p.u=Date.now();commit();toast('Nombre guardado')});
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.closest('[data-pid]').dataset.pid,n=all().filter(i=>i.q===id).length;
   if(P().length<=2)return toast('Tiene que haber al menos dos personas.');
   if(n)return toast(`${pName(id)} tiene ${n} gastos: cámbialos a otra persona o bórralos antes de quitarla.`);
-  cfg.people=P().filter(p=>p.id!==id);changed()});
-$('#padd').onclick=()=>{cfg.people=[...P(),{id:'p'+uid(),n:'Persona '+(P().length+1)}];changed();renderPeople();const ins=$('#plist').querySelectorAll('input');const last=ins[ins.length-1];last.focus();last.select()};
-$('#savetipos').onclick=()=>{const t=[...new Set($('#tl').value.split('\n').map(x=>x.trim()).filter(Boolean))];if(!t.length)return toast('Deja al menos un tipo.');cfg.tipos=t;changed();toast('Tipos guardados')};
-let wipeArm=0;
-$('#wipe').onclick=()=>{if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('#wipe').textContent='Pulsa otra vez para borrarlo todo';setTimeout(()=>{$('#wipe').textContent='Borrar todos los datos'},4000);return}
-  const bk={items:[...items.values()],people:P()};items=new Map();cfg.people=[];cfg.lastExport=0;$('#sp').innerHTML='';changed();$('#wipe').textContent='Borrar todos los datos';
-  toast('Datos borrados',()=>{items=new Map(bk.items.map(i=>[i.id,i]));cfg.people=bk.people;changed()})};
+  S.people=S.people.filter(p=>p.id!==id);S.pdel[id]=Date.now();commit();renderPeople()});
+$('#padd').onclick=()=>{const t=Date.now();S.people.push({id:'p'+uid(),n:'Persona '+(P().length+1),u:t,o:t});commit();renderPeople();const ins=$('#plist').querySelectorAll('input');const last=ins[ins.length-1];last.focus();last.select()};
+$('#savetipos').onclick=()=>{const t=[...new Set($('#tl').value.split('\n').map(x=>x.trim()).filter(Boolean))];if(!t.length)return toast('Deja al menos un tipo.');S.tipos=t;S.tiposU=Date.now();commit();toast('Tipos guardados')};
+
+/* ---------- pantallas de acceso: bienvenida, contraseña, GitHub, invitación, bloqueo ---------- */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let ghFromSetup=false;
+function gate(mode,msg=''){st.gate=mode;
+  ['welcome','people','pw','gh','join','lock','repw'].forEach(m=>{$('#g-'+m).hidden=m!==mode});
+  $('#gmsg').textContent=msg;$('#a2hs').hidden=!(isIOS&&!standalone&&(mode==='welcome'||mode==='join'||mode==='people'));
+  $('#jcopy').hidden=!(isIOS&&!standalone&&mode==='join'&&$('#jcode').value);
+  hideTip();render();setSync(syncState,syncMsg);scrollTo(0,0);
+  if(mode==='lock'){let v=null;try{v=JSON.parse(localStorage.getItem(VAULT))}catch(e){}
+    $('#lockhint').textContent=v&&v.fid?'Escribe la contraseña y confirma con Face ID.':'Escribe la contraseña para abrir.';
+    $('#g-lock button[type=submit]').textContent=v&&v.fid?'Abrir con Face ID':'Abrir'}
+  const f={pw:'#pw1',lock:'#lpw',repw:'#rpw'}[mode];if(f&&!isIOS)setTimeout(()=>$(f).focus(),50)}
+const gmsg=t=>{$('#gmsg').textContent=t};
+async function busy(form,fn){const b=form.querySelector('button[type=submit]'),t=b.textContent;b.disabled=true;b.textContent='Comprobando…';gmsg('');
+  try{await fn()}finally{b.disabled=false;b.textContent=t}}
+function oldData(){try{return JSON.parse(localStorage.getItem(OLD)||'null')}catch(e){return null}}
+
+// Paso 1: personas
+function addSetupRow(v=''){const n=$('#sp').children.length+1;const d=document.createElement('div');d.style.marginBottom='8px';d.innerHTML=`<input placeholder="Nombre de la persona ${n}" aria-label="Nombre de la persona ${n}" autocapitalize="words" maxlength="30">`;d.firstChild.value=v;$('#sp').append(d);return d.firstChild}
+$('#gw-new').onclick=()=>{$('#sp').innerHTML='';const od=oldData(),names=(od?.cfg?.people||[]).map(p=>p.n).filter(Boolean);
+  (names.length>=2?names:['','']).forEach(n=>addSetupRow(n));gate('people')};
+$('#spadd').onclick=()=>addSetupRow().focus();
+let pendingNames=[];
+$('#gp-next').onclick=()=>{pendingNames=[...$('#sp').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+  if(pendingNames.length<2)return gmsg('Escribe al menos dos nombres.');gate('pw')};
+// Paso 2: contraseña → se crea la bóveda cifrada
+$('#g-pw').addEventListener('submit',e=>{e.preventDefault();const a=$('#pw1').value,b=$('#pw2').value;
+  if(a.length<8)return gmsg('La contraseña debe tener al menos 8 caracteres.');if(a!==b)return gmsg('Las dos contraseñas no coinciden.');
+  busy($('#g-pw'),async()=>{saltB=newSalt();key=await deriveKey(a,saltB);fid=null;prfB=null;lk=null;S=emptyState();const t=Date.now();
+    S.people=pendingNames.map((n,k)=>({id:'p'+uid()+k,n,u:t,o:t+k}));
+    const od=oldData();let moved=0;   // traspasa los gastos de la versión anterior sin contraseña
+    if(od&&Array.isArray(od.items)){const byName={};(od.cfg?.people||[]).forEach(p=>{const m=S.people.find(x=>x.n.toLowerCase()===String(p.n).toLowerCase());if(m)byName[p.id]=m.id});
+      od.items.forEach(o=>{const c=clean(o);c.q=byName[c.q]||S.people[0].id;c.u=t;S.items[c.id]=c;moved++});
+      if(Array.isArray(od.cfg?.tipos)&&od.cfg.tipos.length){S.tipos=od.cfg.tipos.map(String);S.tiposU=t}}
+    conn=null;applyState();await persist(true);if(od)localStorage.removeItem(OLD);
+    $('#pw1').value=$('#pw2').value='';if(moved)toast(`He traspasado ${moved} gastos que ya tenías.`);
+    ghFromSetup=true;$('#gh-step').hidden=false;$('#gh-skip').textContent='Ahora no, solo en este iPhone';gate('gh')})});
+// Paso 3: GitHub
+$('#gh-skip').onclick=()=>{gate('');if(ghFromSetup)toast('Puedes conectar GitHub cuando quieras desde Ajustes.')};
+$('#g-gh').addEventListener('submit',e=>{e.preventDefault();
+  const repo=$('#ghrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''),token=$('#ghtok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return gmsg('Escribe el repositorio como usuario/nombre, por ejemplo djbm71/gastos-datos.');
+  if(token.length<20)return gmsg('Pega el token completo (empieza por github_pat_).');
+  busy($('#g-gh'),async()=>{const c={repo,token};
+    try{const {env}=await pull(c);
+      if(env&&env.salt!==saltB){let ok=false;try{await dec(key,env);ok=true}catch(err){}
+        if(!ok)return gmsg('Ese repositorio ya tiene gastos de otras cuentas, con otra contraseña. Si son vuestros, únete con una invitación desde el teléfono que ya está conectado.')}
+      const probe=await ghFetch(c,'');const info=probe.ok?await probe.json():null;
+      if(info&&info.private===false)return gmsg('Ese repositorio es público. Por seguridad, usa uno privado.');
+    }catch(err){return gmsg(err instanceof GhErr?err.message:'No se pudo conectar con GitHub. Revisa la conexión a internet.')}
+    conn=c;$('#ghtok').value='';await persist(true);gate('');toast('Conectado. Ya podéis compartir los gastos.');await sync()})});
+// Unirse con una invitación
+$('#gw-join').onclick=()=>gate('join');$('#j-back').onclick=()=>gate('welcome');
+$('#jpaste').onclick=async()=>{try{$('#jcode').value=(await navigator.clipboard.readText()).trim()}catch(e){toast('Mantén pulsado el recuadro y elige «Pegar».')}};
+$('#jcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#jcode').value);toast('Código copiado. Ahora abre la app desde el icono y pégalo allí.')}catch(e){toast('No se pudo copiar.')}};
+function parseInvite(txt){const m=String(txt).match(/CC1\.([\w-]+)\.([\w-]+)\.([\w-]+)/);if(!m)return null;return {salt:ub64(m[1]),iv:ub64(m[2]),ct:ub64(m[3])}}
+$('#g-join').addEventListener('submit',e=>{e.preventDefault();const inv=parseInvite($('#jcode').value),pw=$('#jpw').value;
+  if(!inv)return gmsg('El código no es válido: cópialo entero, empieza por CC1.');if(!pw)return gmsg('Escribe la contraseña.');
+  busy($('#g-join'),async()=>{const k=await deriveKey(pw,inv.salt);let c;
+    try{c=await dec(k,inv)}catch(err){return gmsg('Contraseña incorrecta (o el código está incompleto).')}
+    conn={repo:String(c.repo),token:String(c.token)};let remote=emptyState();
+    try{const {env}=await pull();if(env){if(env.salt!==inv.salt){conn=null;return gmsg('Esta invitación es antigua: la contraseña ha cambiado. Pide una invitación nueva.')}remote=cleanState(await dec(k,env))}}
+    catch(err){conn=null;return gmsg(err instanceof GhErr?err.message:'No se pudo conectar con GitHub. Revisa la conexión a internet.')}
+    key=k;saltB=inv.salt;fid=null;prfB=null;lk=null;S=remote;applyState();await persist(true);$('#jpw').value='';$('#jcode').value='';
+    gate('');lastSync=Date.now();setSync('ok');toast('¡Listo! Ya veis los mismos gastos.');sync()})});
+// Abrir (desbloquear)
+$('#g-lock').addEventListener('submit',e=>{e.preventDefault();const pw=$('#lpw').value;if(!pw)return gmsg('Escribe la contraseña.');
+  busy($('#g-lock'),async()=>{let v;try{v=JSON.parse(localStorage.getItem(VAULT))}catch(err){}
+    if(!v)return gate('welcome');
+    const fp=v.fid?(hasPK?fidGet(v.fid):Promise.reject(new Error('noprf'))):null;   // Face ID primero, mientras dura el toque
+    if(fp)fp.catch(()=>{});
+    const k=await deriveKey(pw,v.salt);let d,dk=k;
+    if(v.fid){let pr;try{pr=await fp}catch(err){return gmsg(fidErr(err)+' Para abrir hacen falta la contraseña y Face ID.')}
+      key=k;saltB=v.salt;fid=v.fid;prfB=pr;await makeLocalKey();dk=lk}
+    try{d=await dec(dk,v)}catch(err){key=null;fid=null;prfB=null;lk=null;$('#lpw').select();return gmsg('Contraseña incorrecta.')}
+    key=k;saltB=v.salt;S=cleanState(d.S);conn=d.conn&&d.conn.repo&&d.conn.token?{repo:String(d.conn.repo),token:String(d.conn.token)}:null;
+    $('#lpw').value='';applyState();gate('');if(conn){setSync('busy');sync()}})});
+let resetArm=0;
+$('#lreset').onclick=()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#lreset').textContent='Pulsa otra vez: se borrará todo lo de este iPhone';return}
+  localStorage.removeItem(VAULT);$('#lreset').textContent='Borrar los datos de este iPhone';gate('welcome')};
+// La contraseña cambió en otro teléfono
+$('#g-repw').addEventListener('submit',e=>{e.preventDefault();const pw=$('#rpw').value;if(!pw)return gmsg('Escribe la contraseña nueva.');
+  busy($('#g-repw'),async()=>{let env;try{env=(await pull()).env}catch(err){return gmsg(err.message||'No se pudo conectar.')}
+    if(!env)return gmsg('No encuentro los datos compartidos.');const k=await deriveKey(pw,env.salt);
+    try{await dec(k,env)}catch(err){return gmsg('Esa no es la contraseña nueva.')}
+    if(!S){return gate('lock')}key=k;saltB=env.salt;oldKey=null;await makeLocalKey();await persist(true);$('#rpw').value='';gate('');toast('Contraseña actualizada.');sync()})});
+
+/* ---------- ajustes: compartir y seguridad ---------- */
+$('#syncb').onclick=()=>{if(syncState==='err'&&syncMsg)toast(syncMsg);sync()};
+$('#snow').onclick=()=>sync();
+$('#scon').onclick=()=>{ghFromSetup=false;$('#gh-step').hidden=true;$('#gh-skip').textContent='Cancelar';$('#ghrepo').value='';gate('gh')};
+$('#stok').onclick=()=>{ghFromSetup=false;$('#gh-step').hidden=true;$('#gh-skip').textContent='Cancelar';$('#ghrepo').value=conn?conn.repo:'';gate('gh')};
+let offArm=0;
+$('#soff').onclick=()=>{if(Date.now()-offArm>4000){offArm=Date.now();$('#soff').textContent='Pulsa otra vez para desconectar';setTimeout(()=>{$('#soff').textContent='Desconectar'},4000);return}
+  conn=null;persist(true);$('#soff').textContent='Desconectar';setSync('off');renderPeople();toast('Desconectado. Los gastos siguen en este iPhone.')};
+$('#sinv').onclick=async()=>{if(!conn)return;const e=await enc(key,{repo:conn.repo,token:conn.token});
+  const code=`CC1.${b64u(saltB)}.${b64u(e.iv)}.${b64u(e.ct)}`,url=location.origin+location.pathname;
+  $('#invtxt').value=`Te invito a «Cuentas de casa» para que veamos los mismos gastos.\n\n1. Abre ${url} en Safari.\n2. Pulsa Compartir → «Añadir a pantalla de inicio».\n3. Abre la app desde el icono, elige «Unirme con una invitación» y pega este código:\n\n${code}\n\nLa contraseña te la digo aparte.`;
+  $('#invbox').hidden=false;$('#invbox').scrollIntoView({block:'nearest'})};
+$('#invshare').onclick=async()=>{const text=$('#invtxt').value;try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Copiado: pégalo en WhatsApp o Mensajes.')}catch(e){toast('Mantén pulsado el texto para copiarlo.')}};
+$('#invcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#invtxt').value);toast('Copiado: pégalo en WhatsApp o Mensajes.')}catch(e){toast('Mantén pulsado el texto para copiarlo.')}};
+$('#chpw').addEventListener('submit',async e=>{e.preventDefault();const a=$('#np1').value,b=$('#np2').value;
+  if(a.length<8)return toast('La contraseña debe tener al menos 8 caracteres.');if(a!==b)return toast('Las dos contraseñas no coinciden.');
+  if(conn)await sync();oldKey=key;oldSalt=saltB;saltB=newSalt();key=await deriveKey(a,saltB);await makeLocalKey();await persist(true);
+  $('#np1').value=$('#np2').value='';$('#invbox').hidden=true;
+  if(conn){await sync();toast('Contraseña cambiada. En los otros teléfonos se la pedirá al sincronizar.')}else toast('Contraseña cambiada.')});
+function renderFid(){$('#fidon').hidden=!!fid;$('#fidoff').hidden=!fid;$('#fidon').disabled=!hasPK;
+  $('#fidinfo').textContent=!hasPK?'Este navegador no permite usar Face ID.':fid?'Face ID activado en este iPhone: para abrir hacen falta la contraseña y tu cara.':fidPend?'Ya casi: pulsa «Confirmar con Face ID».':'Añade Face ID como segundo factor: para abrir harán falta la contraseña y tu cara. Se activa en cada teléfono por separado.';
+  if(!fid)$('#fidon').textContent=fidPend?'Confirmar con Face ID':'Activar Face ID'}
+let fidPend=null;
+async function fidFinish(f,first){fid=f;prfB=first;await makeLocalKey();await persist(true);fidPend=null;renderFid();toast('Face ID activado. A partir de ahora: contraseña + Face ID.')}
+$('#fidon').onclick=async()=>{if(!hasPK)return;
+  try{if(fidPend){const first=await fidGet(fidPend);return fidFinish(fidPend,first)}
+    const r=await fidCreate();if(r.first)return fidFinish(r.f,r.first);
+    fidPend=r.f;renderFid();toast('Falta un paso: pulsa «Confirmar con Face ID».')}
+  catch(e){toast(fidErr(e))}};
+let fidOffArm=0;
+$('#fidoff').onclick=async()=>{if(Date.now()-fidOffArm>4000){fidOffArm=Date.now();$('#fidoff').textContent='Pulsa otra vez para desactivar';setTimeout(()=>{$('#fidoff').textContent='Desactivar Face ID'},4000);return}
+  fid=null;prfB=null;lk=null;await persist(true);$('#fidoff').textContent='Desactivar Face ID';renderFid();toast('Face ID desactivado: solo hará falta la contraseña.')};
+function lockNow(){persist(true);key=null;S=null;oldKey=null;fid=null;prfB=null;lk=null;items=new Map();cfg.people=[];$('#ajustes').open=false;$('#invbox').hidden=true;gate('lock')}
+$('#lockb').onclick=lockNow;
+let forgetArm=0;
+$('#forget').onclick=()=>{if(Date.now()-forgetArm>4000){forgetArm=Date.now();$('#forget').textContent='Pulsa otra vez: se borra de este iPhone';setTimeout(()=>{$('#forget').textContent='Olvidar este iPhone'},4000);return}
+  localStorage.removeItem(VAULT);key=null;S=null;conn=null;fid=null;prfB=null;lk=null;items=new Map();cfg.people=[];$('#ajustes').open=false;$('#forget').textContent='Olvidar este iPhone';gate('welcome');
+  toast('Este iPhone ya no tiene los datos. Lo guardado en GitHub sigue ahí.')};
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();if(key)persist(true)}
+  else if(key){if(hiddenAt&&Date.now()-hiddenAt>5*60e3)lockNow();else scheduleSync(200)}});
+addEventListener('online',()=>scheduleSync(500));
+setInterval(()=>{if(key&&conn&&!document.hidden&&!syncing&&Date.now()-lastSync>60e3)sync()},30e3);
 
 /* ---------- CSV: exportar e importar ---------- */
 const HEAD=['id','mes','persona','descripcion','tipo','importe'];
@@ -618,28 +953,28 @@ function importCSV(txt){
     const imp=parseImp(g(I.i));if(isNaN(imp))return;
     const mm=g(I.mes).match(/(\d{4})\D(\d{1,2})/);const y=mm?+mm[1]:NOW.getFullYear(),mo=mm?+mm[2]-1:NOW.getMonth();
     const who=I.n>=0?g(I.n):g(I.p);let q=I.n>=0?P().find(p=>p.n.toLowerCase()===who.toLowerCase())?.id:personFor(who);
-    if(!q){const n=who||'Persona '+(P().length+1);q='p'+uid()+k;cfg.people=[...P(),{id:q,n}]}
+    if(!q){const n=who||'Persona '+(P().length+1);q='p'+uid()+k;S.people.push({id:q,n,u:t0+k,o:t0+k});applyState()}
     const id=g(I.id)||'i'+uid()+k,tipo=normTipo(g(I.t));addTipo(tipo);
-    const prev=items.get(id);items.set(id,{id,y,m:Math.min(11,Math.max(0,mo)),q,desc:g(I.d)||tipo,tipo,imp,ts:prev?.ts||t0+k});prev?updated++:added++});
+    const prev=S.items[id];S.items[id]={id,y,m:Math.min(11,Math.max(0,mo)),q,desc:g(I.d)||tipo,tipo,imp,ts:prev?.ts||t0+k,u:t0+k};prev?updated++:added++});
   return {added,updated};
 }
 $('#fin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const r=importCSV(await f.text());changed();toast(`${r.added} gastos importados${r.updated?`, ${r.updated} actualizados`:''}.`)}catch(err){toast(err.message||'No se pudo leer el archivo.')}};
-$('#imp').onclick=$('#spimp').onclick=()=>$('#fin').click();
+$('#imp').onclick=()=>$('#fin').click();
 async function exportCSV(){
   const name=`gastos-casa-${NOW.getFullYear()}-${pad(NOW.getMonth()+1)}-${pad(NOW.getDate())}.csv`;
   const file=new File([toCSV()],name,{type:'text/csv'});
-  const ok=()=>{cfg.lastExport=Date.now();changed();toast('Copia exportada: '+name)};
+  const ok=()=>{prefs.lastExport=Date.now();savePrefs();applyState();render();toast('Copia exportada: '+name)};
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia de Cuentas de casa'});return ok()}}catch(e){if(e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok();
 }
 $('#exp').onclick=$('#bkexp').onclick=exportCSV;
-$('#bkno').onclick=()=>{cfg.snooze=Date.now()+7*864e5;changed()};
+$('#bkno').onclick=()=>{prefs.snooze=Date.now()+7*864e5;savePrefs();applyState();render()};
 
 /* ---------- arranque ---------- */
-load();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-render();
+{const inv=(location.hash.match(/^#i=(CC1\.[\w.-]+)/)||[])[1];if(inv){$('#jcode').value=inv;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ if(localStorage.getItem(VAULT))gate('lock');else if(inv)gate('join');else gate('welcome')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
