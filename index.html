@@ -153,7 +153,7 @@ svg text{font-family:ui-serif,"New York",Georgia,serif}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .set label,.lab{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
-.set input,.set textarea,#gate input,#gate textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;font-size:16px;min-height:44px}
+.set input,.set textarea,#gate input,#gate textarea,.mbox input{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;font-size:16px;min-height:44px}
 .set textarea{min-height:180px}
 .prow2{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .prow2 .dot{width:14px;height:14px;border-radius:99px;flex:none}
@@ -167,6 +167,15 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
 .pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px;background:var(--field);color:var(--mut);margin-top:-4px}
 .pill.err{color:var(--p2);border-color:currentColor}
 #invtxt{font-size:14px!important}
+.lockbar{display:flex;gap:12px;align-items:center;background:color-mix(in oklab,var(--p1) 10%,var(--bg));border:1px solid color-mix(in oklab,var(--p1) 30%,var(--bg));border-radius:14px;padding:12px 14px;font-size:15px}
+.lk svg,.lkbig svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lk{display:inline-flex;vertical-align:-2px;color:var(--p1)}.lk svg{width:17px;height:17px}.lkbig{color:var(--p1);flex:none}.lkbig svg{width:28px;height:28px}
+.led tr.ro td{padding:10px 6px}.led .cell{display:block;padding:0 2px}.led tr.ro .lk{color:var(--mut)}
+.closem{width:100%;margin-top:14px;min-height:50px;font-size:16px;border-color:var(--p1);color:var(--p1)}
+#modal{position:fixed;inset:0;z-index:20;background:#0008;display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.mbox{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;width:min(520px,100%);box-shadow:0 20px 60px #0006}
+.mbox h2{font-size:22px}.mbox p{margin:0 0 10px}
+@media(min-width:700px){#modal{place-items:center}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -278,6 +287,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
   <div class="bar" id="bkbar" hidden><span id="bktxt" style="flex:1 1 240px"></span><button class="btn pri" id="bkexp">Exportar CSV</button><button class="btn" id="bkno" aria-label="Recordármelo más tarde">Más tarde</button></div>
   <div class="mgrid">
     <div>
+      <div class="lockbar" id="lockbar" hidden><span class="lkbig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg></span><span id="locktxt"></span></div>
       <form class="entry" id="nuevo" autocomplete="off">
         <div class="who" role="group" aria-label="Quién paga" id="who"></div>
         <input id="ndesc" placeholder="Descripción" list="descs" aria-label="Descripción" autocapitalize="sentences">
@@ -307,6 +317,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
     </div>
     <aside>
       <div class="card settle" id="settle"></div>
+      <button class="btn closem" id="closem" hidden>Cerrar y bloquear mes</button>
       <div class="card" style="margin-top:14px">
         <h2>Por tipo este mes</h2>
         <div id="mtipos"></div>
@@ -385,6 +396,23 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
         <p class="sm mut">La app se bloquea sola tras 5 minutos en segundo plano.</p>
         <div class="gbtns"><button class="btn" id="lockb">Bloquear ahora</button><button class="btn warn" id="forget">Olvidar este iPhone</button></div>
       </div>
+      <div>
+        <span class="lab">Cierre de meses</span>
+        <p class="sm" id="adinfo"></p>
+        <form id="adset" hidden>
+          <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes (administrador)" readonly tabindex="-1" aria-hidden="true">
+          <label class="lab" for="adwho">¿Quién es el administrador?</label><select id="adwho" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 10px;font-size:16px;margin-bottom:8px"></select>
+          <input type="password" id="ad1" name="password" placeholder="Clave de administrador" autocomplete="new-password" aria-label="Clave de administrador" style="margin-bottom:8px">
+          <input type="password" id="ad2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la clave de administrador" style="margin-bottom:8px">
+          <button class="btn pri" type="submit">Crear clave de administrador</button>
+        </form>
+        <form id="adclaim" hidden>
+          <input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes (administrador)" readonly tabindex="-1" aria-hidden="true">
+          <input type="password" id="ad3" name="password" placeholder="Clave de administrador" autocomplete="current-password" aria-label="Clave de administrador" style="margin-bottom:8px">
+          <button class="btn" type="submit">Soy el administrador en este teléfono</button>
+        </form>
+        <button class="btn" id="adleave" hidden>Dejar de ser administrador aquí</button>
+      </div>
       <div><label for="tl">Tipos de gasto (uno por línea)</label><textarea id="tl"></textarea>
         <button class="btn pri" id="savetipos" style="margin-top:8px">Guardar tipos</button></div>
       <div>
@@ -404,6 +432,7 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
 <datalist id="tipos"></datalist><datalist id="descs"></datalist>
 <div id="tip"></div>
 <input type="file" id="fin" accept=".csv,text/csv,text/plain" hidden>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtit"><div class="mbox"><h2 id="mtit"></h2><div id="mbody"></div><p class="gmsg" id="mmsg"></p><div class="gbtns" id="mbtns"></div></div></div>
 <div id="toast" role="status"><span id="toastt"></span><button id="toastb" hidden>Deshacer</button></div>
 
 <script>
@@ -417,6 +446,7 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const pad=n=>String(n).padStart(2,'0');
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>';
 const NOW=new Date();
 const DEF_TIPOS=['Comida','Hogar','Combustible','Impuestos','Ocio','Salud','Ropa','Transporte','Extraescolares','Colegio','Servicios','Seguros','Regalos','Vacaciones','Derramas','Hipoteca','Alquiler','Otros'];
 let items=new Map();
@@ -461,14 +491,18 @@ const fidErr=e=>e&&e.message==='noprf'?'Este iPhone no permite usar Face ID en a
 let prefs={lastExport:0,snooze:0};try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREFS)||'{}')}}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem(PREFS,JSON.stringify(prefs))}catch(e){}};
 const clean=o=>({id:String(o.id),y:+o.y|0,m:Math.min(11,Math.max(0,+o.m|0)),q:String(o.q??''),desc:String(o.desc??'').slice(0,200),tipo:String(o.tipo??'').slice(0,60)||'Otros',imp:Math.round((+o.imp||0)*100)/100,ts:+o.ts||0,u:+o.u||+o.ts||1});
-const emptyState=()=>({items:{},del:{},people:[],pdel:{},tipos:DEF_TIPOS.slice(),tiposU:0});
+const emptyState=()=>({items:{},del:{},people:[],pdel:{},tipos:DEF_TIPOS.slice(),tiposU:0,admin:null,locks:{}});
+const snapItem=i=>({id:String(i.id),y:+i.y|0,m:+i.m|0,q:String(i.q),desc:String(i.desc),tipo:String(i.tipo),imp:+i.imp,ts:+i.ts||0});
 function cleanState(o){const s=emptyState();if(!o||typeof o!=='object')return s;
   for(const [id,it] of Object.entries(o.items||{})){if(it&&typeof it==='object'){const c=clean({...it,id});s.items[c.id]=c}}
   for(const [id,t] of Object.entries(o.del||{}))s.del[String(id)]=+t||0;
   s.people=(Array.isArray(o.people)?o.people:[]).filter(p=>p&&p.id).map(p=>({id:String(p.id),n:String(p.n||'Persona').slice(0,30),u:+p.u||1,o:+p.o||0})).slice(0,20);
   for(const [id,t] of Object.entries(o.pdel||{}))s.pdel[String(id)]=+t||0;
   if(Array.isArray(o.tipos)&&o.tipos.length)s.tipos=o.tipos.map(t=>String(t).slice(0,60)).filter(Boolean).slice(0,60);
-  s.tiposU=+o.tiposU||0;return s}
+  s.tiposU=+o.tiposU||0;
+  if(o.admin&&typeof o.admin==='object'&&o.admin.pub&&o.admin.salt)s.admin={pub:String(o.admin.pub),salt:String(o.admin.salt),who:String(o.admin.who||''),at:+o.admin.at||0};
+  for(const [k,l] of Object.entries(o.locks||{}))if(/^\d{4}-\d{2}$/.test(k)&&l&&Array.isArray(l.snap)&&l.sig)s.locks[k]={k,at:+l.at||0,by:String(l.by||''),snap:l.snap.map(snapItem),sig:String(l.sig)};
+  return s}
 // Fusión de dos copias: por cada gasto gana el cambio más reciente; un borrado gana a lo que sea anterior
 function mergeState(a,b){const m=emptyState(),pick=(x,y)=>!x?y:!y?x:(y.u>x.u?y:x);
   for(const id of new Set([...Object.keys(a.items),...Object.keys(b.items),...Object.keys(a.del),...Object.keys(b.del)])){
@@ -479,9 +513,12 @@ function mergeState(a,b){const m=emptyState(),pick=(x,y)=>!x?y:!y?x:(y.u>x.u?y:x
   m.people.sort((p,q)=>p.o-q.o);
   const hi=b.tiposU>a.tiposU?b:a;m.tipos=hi.tipos.slice();m.tiposU=hi.tiposU;
   for(const it of Object.values(m.items))if(!m.tipos.some(t=>t.toLowerCase()===it.tipo.toLowerCase()))m.tipos.push(it.tipo);
+  m.admin=a.admin||b.admin;
+  for(const k of new Set([...Object.keys(a.locks||{}),...Object.keys(b.locks||{})])){const x=(a.locks||{})[k],y=(b.locks||{})[k];m.locks[k]=x||y}   // si difieren, se queda la copia local (ya comprobada)
   return m}
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
-function applyState(){items=new Map(Object.values(S.items).map(i=>[i.id,i]));cfg.people=S.people.slice().sort((a,b)=>a.o-b.o);cfg.tipos=S.tipos;cfg.lastExport=prefs.lastExport;cfg.snooze=prefs.snooze}
+function applyState(){const live=Object.values(S.items).filter(i=>!vlocks.has(mk(i.y,i.m))),frozen=[...vlocks].filter(k=>S.locks[k]).flatMap(k=>S.locks[k].snap.map(x=>({...x,frozen:true})));
+  items=new Map([...live,...frozen].map(i=>[i.id,i]));cfg.people=S.people.slice().sort((a,b)=>a.o-b.o);cfg.tipos=S.tipos;cfg.lastExport=prefs.lastExport;cfg.snooze=prefs.snooze}
 let persistT=null;
 function persist(now){clearTimeout(persistT);
   const run=()=>{if(!key||!S||(fid&&!lk))return Promise.resolve();const k=fid?lk:key,body={S,conn},sb=saltB,f=fid;
@@ -490,9 +527,9 @@ function persist(now){clearTimeout(persistT);
 function commit(){applyState();render();persist();scheduleSync()}
 const changed=commit;
 const store={
-  add(it){it.u=Date.now();S.items[it.id]=it;commit()},
-  upd(id,p){const it=S.items[id];if(it){Object.assign(it,p,{u:Date.now()});commit()}},
-  del(id){delete S.items[id];S.del[id]=Date.now();commit()}};
+  add(it){if(isLocked(it.y,it.m))return lockedMsg();it.u=Date.now();S.items[it.id]=it;commit()},
+  upd(id,p){const it=S.items[id];if(it&&isLocked(it.y,it.m))return lockedMsg();if(it){Object.assign(it,p,{u:Date.now()});commit()}},
+  del(id){const it=S.items[id];if(it&&isLocked(it.y,it.m))return lockedMsg();delete S.items[id];S.del[id]=Date.now();commit()}};
 
 /* ---------- sincronización con un repositorio privado de GitHub ---------- */
 const API='https://api.github.com/repos/';
@@ -520,7 +557,7 @@ async function sync(){
         try{remote=cleanState(await dec(k,env))}catch(e){throw new GhErr('pw','')}}
       if(!S)return;
       const merged=remote?mergeState(S,remote):S;
-      if(canon(merged)!==canon(S)){S=merged;applyState();render();persist()}
+      if(canon(merged)!==canon(S)){S=merged;applyState();render();persist();refreshLocks()}
       if(remote&&env.salt===saltB&&canon(merged)===canon(remote))break;
       const e2={app:'cuentas-casa',v:1,salt:saltB,iter:ITER,...await enc(key,S)};
       const r=await ghFetch(conn,'/contents/datos.enc',{method:'PUT',body:JSON.stringify({message:'Actualizar gastos',content:btoa(JSON.stringify(e2)),...(sha?{sha}:{})})});
@@ -594,7 +631,7 @@ function render(){
   $('#tipos').innerHTML=cfg.tipos.map(t=>`<option value="${esc(t)}">`).join('');
   const ds=[...new Set(all().sort((a,b)=>b.ts-a.ts).map(i=>i.desc).filter(Boolean))].slice(0,300);
   $('#descs').innerHTML=ds.map(d=>`<option value="${esc(d)}">`).join('');
-  $('#lbl').textContent=st.view==='mes'?cap(MESES[st.m])+' '+st.y:'Año '+st.y;
+  $('#lbl').innerHTML=st.view==='mes'?esc(cap(MESES[st.m])+' '+st.y)+(S&&isLocked(st.y,st.m)?' <span class="lk" title="Mes cerrado">'+LOCK+'</span>':''):'Año '+st.y;
   $('#tmes').setAttribute('aria-selected',st.view==='mes');$('#tanio').setAttribute('aria-selected',st.view==='anio');
   $('#vmes').hidden=st.view!=='mes';$('#vanio').hidden=st.view!=='anio';
   renderBackup();
@@ -624,6 +661,10 @@ function renderMes(){
   $('#mtipos').innerHTML=ta.length?ta.map(([t,v])=>`<button class="trow${st.ftipo===t?' on':''}" data-t="${esc(t)}"><span class="n"><span class="sw" style="background:${tcol(t)}"></span>${esc(t)}</span><span class="r">${fm(v)} <span class="mut sm">${(v/T*100).toFixed(0)}%</span></span><span class="track"><i style="width:${(v/tmx*100).toFixed(1)}%;background:${tcol(t)}"></i></span></button>`).join('')+'<p class="sm mut" style="margin:8px 8px 0">Pulsa un tipo para filtrar la lista.</p>':'<p class="mut sm">Los tipos aparecerán aquí en cuanto añadas gastos.</p>';
   $('#fchip').innerHTML=st.ftipo?`<span class="chip">Tipo: ${esc(st.ftipo)}<button id="fclr" aria-label="Quitar filtro">×</button></span>`:'';
   $('#ltit').textContent='Gastos de '+MESES[st.m];
+  const lk=isLocked(st.y,st.m),L=S.locks[mk(st.y,st.m)];
+  $('#nuevo').hidden=lk;$('.paste').hidden=lk;$('.hint').hidden=lk;
+  $('#lockbar').hidden=!lk;if(lk)$('#locktxt').innerHTML=`<b>${cap(MESES[st.m])} está cerrado y bloqueado</b> desde el ${new Date(L.at).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}${L.by?' por '+esc(pName(L.by)):''}. Sus gastos y el resultado quedan congelados.`;
+  $('#closem').hidden=lk||!isAdminHere()||!mi.length;$('#closem').textContent='Cerrar y bloquear '+MESES[st.m];
   renderList();
 }
 function renderList(){
@@ -635,7 +676,13 @@ function renderList(){
   if(st.ftipo)rows=rows.filter(i=>i.tipo===st.ftipo);
   if(f)rows=rows.filter(i=>(i.desc+' '+i.tipo).toLowerCase().includes(f));
   if(!rows.length){L.innerHTML=`<tr><td colspan="5" class="empty">${monthItems().length?'Nada coincide con el filtro.':'Sin gastos en '+MESES[st.m]+'. Escribe arriba el primero y pulsa Añadir.'}</td></tr>`;$('#lfoot').innerHTML='';return}
-  L.innerHTML=rows.map(i=>`<tr data-id="${esc(i.id)}">
+  const lk=isLocked(st.y,st.m);
+  if(lk)L.innerHTML=rows.map(i=>`<tr class="ro" data-id="${esc(i.id)}">
+    <td><span class="qb" style="background:${pcol(i.q)}">${esc(pName(i.q))}</span></td>
+    <td><span class="cell">${esc(i.desc)}</span></td>
+    <td><div class="tcell"><span class="sw" style="background:${tcol(i.tipo)}"></span><span class="cell">${esc(i.tipo)}</span></div></td>
+    <td><span class="cell num">${numStr(i.imp)}</span></td><td><span class="lk" aria-label="Bloqueado">${LOCK}</span></td></tr>`).join('');
+  else L.innerHTML=rows.map(i=>`<tr data-id="${esc(i.id)}">
     <td><button type="button" class="qb" data-act="q" style="background:${pcol(i.q)}" title="Cambiar quién pagó">${esc(pName(i.q))}</button></td>
     <td><input data-f="desc" value="${esc(i.desc)}" aria-label="Descripción"></td>
     <td><div class="tcell"><span class="sw" style="background:${tcol(i.tipo)}"></span><input data-f="tipo" list="tipos" value="${esc(i.tipo)}" aria-label="Tipo"></div></td>
@@ -726,6 +773,84 @@ function drawBal(){
 const drawAll=()=>{if(st.view!=='anio')return;drawBars();drawDonut();drawBal()};
 const ro=new ResizeObserver(()=>drawAll());['#s1','#s2','#s3'].forEach(q=>ro.observe($(q)));
 
+/* ---------- cierre de meses: firma digital del administrador (Ed25519) ----------
+   La clave de administrador genera una firma; cada teléfono comprueba la firma con la parte pública.
+   Sin la clave nadie puede crear ni falsificar un cierre, y el mes cerrado se muestra siempre desde su copia firmada. */
+const P8=new Uint8Array([0x30,0x2e,0x02,0x01,0x00,0x30,0x05,0x06,0x03,0x2b,0x65,0x70,0x04,0x22,0x04,0x20]);
+const mk=(y,m)=>`${y}-${pad(m+1)}`;
+let vlocks=new Set(),edOK=null;const sigOK=new Map();
+async function edSupported(){if(edOK!==null)return edOK;
+  try{await crypto.subtle.importKey('jwk',{kty:'OKP',crv:'Ed25519',x:'11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo'},{name:'Ed25519'},false,['verify']);edOK=true}catch(e){edOK=false}return edOK}
+async function adminKeys(pw,saltB){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const seed=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB),iterations:ITER,hash:'SHA-256'},base,256));
+  const der=new Uint8Array(48);der.set(P8);der.set(seed,16);
+  const priv=await crypto.subtle.importKey('pkcs8',der,{name:'Ed25519'},true,['sign']);const j=await crypto.subtle.exportKey('jwk',priv);return {priv,pub:j.x}}
+const lockMsg=l=>te.encode(canon({k:l.k,at:l.at,by:l.by,snap:l.snap}));
+const trustedPub=()=>prefs.adminPin||(S&&S.admin&&S.admin.pub)||'';
+async function refreshLocks(){if(!S)return;
+  if(S.admin&&!prefs.adminPin){prefs.adminPin=S.admin.pub;savePrefs()}
+  const pub=trustedPub(),ok=await edSupported(),v=new Set(),bad=[];
+  for(const [k,l] of Object.entries(S.locks||{})){
+    if(!ok){v.add(k);continue}           // sin soporte de firma en este navegador: se respeta el cierre igualmente
+    if(!pub)continue;const ck=pub+'|'+l.sig+'|'+td.decode(lockMsg(l));
+    if(!sigOK.has(ck)){let r=false;try{const pk=await crypto.subtle.importKey('jwk',{kty:'OKP',crv:'Ed25519',x:pub},{name:'Ed25519'},false,['verify']);r=await crypto.subtle.verify({name:'Ed25519'},pk,b64d(l.sig),lockMsg(l))}catch(e){}sigOK.set(ck,r)}
+    if(sigOK.get(ck))v.add(k);else bad.push(k)}
+  if(bad.length&&S){bad.forEach(k=>delete S.locks[k]);persist();scheduleSync(800)}   // firma falsa o contenido alterado: se descarta
+  vlocks=v;if(!S)return;applyState();render()}
+const isLocked=(y,m)=>vlocks.has(mk(y,m));
+const lockedMsg=()=>toast('Este mes está cerrado y bloqueado: no se puede modificar.');
+const isAdminHere=()=>!!(prefs.admin&&S&&S.admin&&S.admin.pub===trustedPub());
+
+/* ventana de confirmación */
+function modal(title,html,btns){$('#mtit').textContent=title;$('#mbody').innerHTML=html;$('#mmsg').textContent='';
+  $('#mbtns').innerHTML='';btns.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn big '+cls;b.textContent=t;b.onclick=fn;$('#mbtns').append(b)});
+  $('#modal').hidden=false;const i=$('#mbody input');if(i&&!isIOS)setTimeout(()=>i.focus(),50)}
+const closeModal=()=>{$('#modal').hidden=true;$('#mbody').innerHTML=''};
+function askClose(){
+  const y=st.y,m=st.m,k=mk(y,m),nm=MESES[m]+' de '+y,mi=Object.values(S.items).filter(i=>i.y===y&&i.m===m);
+  if(isLocked(y,m))return;if(!mi.length)return toast('No hay gastos que cerrar en '+MESES[m]+'.');
+  const s=sums(mi),trs=transfers(s),res=trs.length?trs.map(t=>esc(trTxt(t))).join('<br>'):'Cuentas igualadas';
+  const unfinished=y>NOW.getFullYear()||(y===NOW.getFullYear()&&m>=NOW.getMonth());
+  modal('¿Cerrar y bloquear '+nm+'?',`<p>Se congelarán para siempre <b>${mi.length} gasto${mi.length===1?'':'s'}</b> por un total de <b>${fm(tot(s))}</b>. Resultado del mes:</p><p class="warnbox">${res}</p>
+    ${unfinished?'<p class="gmsg" style="margin:0 0 8px">Ojo: este mes todavía no ha terminado.</p>':''}<p class="mut sm">Después nadie podrá añadir, cambiar ni borrar gastos de este mes, tampoco tú. No se puede deshacer.</p>`,
+    [['Cancelar','',closeModal],['Sí, continuar','pri',()=>askClose2(k,nm)]])}
+function askClose2(k,nm){
+  modal('Última confirmación',`<p>Para bloquear <b>${esc(nm)}</b> para siempre, escribe tu <b>clave de administrador</b>.</p>
+    <form id="mform" autocomplete="on" onsubmit="return false"><input class="vh" type="text" name="username" autocomplete="username" value="Gastos comunes (administrador)" readonly tabindex="-1" aria-hidden="true">
+    <input type="password" id="madm" name="password" autocomplete="current-password" placeholder="Clave de administrador" aria-label="Clave de administrador"></form>`,
+    [['Cancelar','',closeModal],['Bloquear para siempre','pri',async e=>{const b=e.currentTarget,pw=$('#madm').value;if(!pw)return $('#mmsg').textContent='Escribe la clave de administrador.';
+      b.disabled=true;b.textContent='Firmando…';
+      try{const ok=await lockMonth(k,pw);if(!ok){$('#mmsg').textContent='Clave de administrador incorrecta.';return}closeModal();toast(cap(nm)+' queda cerrado y bloqueado.')}
+      catch(err){$('#mmsg').textContent='Este iPhone no puede firmar el cierre (hace falta iOS 17 o superior).'}
+      finally{b.disabled=false;b.textContent='Bloquear para siempre'}}]]);
+  $('#mform').addEventListener('submit',()=>$('#mbtns .pri').click())}
+async function lockMonth(k,pw){const a=S.admin;if(!a)return false;const {priv,pub}=await adminKeys(pw,a.salt);if(pub!==trustedPub())return false;
+  const [y,m]=k.split('-').map(Number);
+  const snap=Object.values(S.items).filter(i=>i.y===y&&i.m===m-1).sort((p,q)=>p.ts-q.ts).map(snapItem);
+  const rec={k,at:Date.now(),by:a.who,snap};const sig=b64e(await crypto.subtle.sign({name:'Ed25519'},priv,lockMsg(rec)));
+  S.locks[k]={...rec,sig};sigOK.set(pub+'|'+sig+'|'+td.decode(lockMsg(rec)),true);vlocks.add(k);prefs.admin=true;savePrefs();commit();return true}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+
+/* ajustes: clave de administrador */
+function renderAdmin(){const a=S&&S.admin,here=isAdminHere(),changed=a&&prefs.adminPin&&a.pub!==prefs.adminPin;
+  $('#adset').hidden=!!a;$('#adclaim').hidden=!a||here;$('#adleave').hidden=!here;
+  $('#adwho').innerHTML=P().map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');
+  $('#adinfo').textContent=changed?'Aviso: la clave de administrador ha cambiado desde otro teléfono. Por seguridad, este teléfono sigue reconociendo solo la original.':
+    !a?'Crea una clave de administrador: solo quien la conozca podrá cerrar y bloquear meses. Debe ser distinta de la contraseña de la app.':
+    here?`Eres el administrador (${pName(a.who)}) en este teléfono: verás «Cerrar y bloquear mes» en cada mes.`:
+    `Administrador: ${pName(a.who)}. Solo quien conozca su clave puede cerrar meses.`}
+$('#adset').addEventListener('submit',async e=>{e.preventDefault();const a=$('#ad1').value,b=$('#ad2').value,who=$('#adwho').value;
+  if(a.length<8)return toast('La clave debe tener al menos 8 caracteres.');if(a!==b)return toast('Las dos claves no coinciden.');
+  if(!await edSupported())return toast('Este iPhone no puede firmar cierres (hace falta iOS 17 o superior).');
+  const salt=newSalt();const {pub}=await adminKeys(a,salt);S.admin={pub,salt,who,at:Date.now()};prefs.admin=true;prefs.adminPin=pub;savePrefs();
+  $('#ad1').value=$('#ad2').value='';commit();renderAdmin();toast('Clave de administrador creada. Guárdala bien: sin ella no se pueden cerrar meses.')});
+$('#adclaim').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#ad3').value;if(!pw)return;
+  let ok=false;try{const {pub}=await adminKeys(pw,S.admin.salt);ok=pub===trustedPub()}catch(err){}
+  if(!ok)return toast('Clave de administrador incorrecta.');prefs.admin=true;savePrefs();$('#ad3').value='';renderAdmin();render();toast('Listo: eres el administrador en este teléfono.')});
+$('#adleave').onclick=()=>{prefs.admin=false;savePrefs();renderAdmin();render();toast('Este teléfono ya no muestra el botón de cerrar meses.')};
+
+$('#closem').onclick=askClose;
 /* ---------- alta rápida ---------- */
 $('#who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.who=b.dataset.q;render()});
 $('#nuevo').addEventListener('keydown',e=>{if(e.altKey&&/^Digit[1-9]$/.test(e.code)){const p=P()[+e.code.slice(5)-1];if(p){e.preventDefault();st.who=p.id;render()}}});
@@ -738,7 +863,7 @@ $('#nuevo').addEventListener('submit',e=>{e.preventDefault();autoTipo();
   $('#ndesc').value='';$('#ntipo').value='';$('#nimp').value='';
   if(lastPT==='mouse')$('#ndesc').focus();else{document.activeElement.blur();toast(`Añadido: ${desc} · ${fm(imp)}`)}
 });
-$('#pasteadd').addEventListener('click',()=>{
+$('#pasteadd').addEventListener('click',()=>{if(isLocked(st.y,st.m))return lockedMsg();
   const lines=$('#pastebox').value.split(/\n/).map(l=>l.trim()).filter(Boolean);let ok=0,bad=0;const t0=Date.now();
   lines.forEach(l=>{const p=l.split(/\t|;/).map(x=>x.trim());const imp=parseImp(p[2]??'');if(!imp){bad++;return}
     const q=personFor(p[3])||st.who,tipo=normTipo(p[1]||'');addTipo(tipo);
@@ -796,7 +921,7 @@ for(const id of ['#s1','#s3']){const s=$(id);
 function renderPeople(){
   const cnt={};all().forEach(i=>cnt[i.q]=(cnt[i.q]||0)+1);
   $('#plist').innerHTML=P().map(p=>`<div class="prow2" data-pid="${esc(p.id)}"><span class="dot" style="background:${pcol(p.id)}"></span><input value="${esc(p.n)}" aria-label="Nombre" maxlength="30" autocapitalize="words" style="flex:1"><button class="btn" data-del="1" aria-label="Quitar a ${esc(p.n)}">Quitar</button></div>`).join('');
-  $('#tl').value=cfg.tipos.join('\n');renderSyncInfo();renderFid();
+  $('#tl').value=cfg.tipos.join('\n');renderSyncInfo();renderFid();renderAdmin();
 }
 $('#ajustes').addEventListener('toggle',()=>{if($('#ajustes').open)renderPeople();else $('#invbox').hidden=true});
 $('#plist').addEventListener('change',e=>{const r=e.target.closest('[data-pid]');if(!r||e.target.tagName!=='INPUT')return;const p=S.people.find(x=>x.id===r.dataset.pid),v=e.target.value.trim();if(!p)return;if(!v){e.target.value=p.n;return}p.n=v;p.u=Date.now();commit();toast('Nombre guardado')});
@@ -871,7 +996,7 @@ $('#g-join').addEventListener('submit',e=>{e.preventDefault();const inv=parseInv
     conn={repo:String(c.repo),token:String(c.token)};let remote=emptyState();
     try{const {env}=await pull();if(env){if(env.salt!==inv.salt){conn=null;return gmsg('Esta invitación es antigua: la contraseña ha cambiado. Pide una invitación nueva.')}remote=cleanState(await dec(k,env))}}
     catch(err){conn=null;return gmsg(err instanceof GhErr?err.message:'No se pudo conectar con GitHub. Revisa la conexión a internet.')}
-    key=k;saltB=inv.salt;fid=null;prfB=null;lk=null;S=remote;applyState();await persist(true);$('#jpw').value='';$('#jcode').value='';
+    key=k;saltB=inv.salt;fid=null;prfB=null;lk=null;S=remote;applyState();refreshLocks();await persist(true);$('#jpw').value='';$('#jcode').value='';
     gate('');lastSync=Date.now();setSync('ok');toast('¡Listo! Ya veis los mismos gastos.');sync()})});
 // Abrir (desbloquear)
 $('#g-lock').addEventListener('submit',e=>{e.preventDefault();const pw=$('#lpw').value;if(!pw)return gmsg('Escribe la contraseña.');
@@ -884,7 +1009,7 @@ $('#g-lock').addEventListener('submit',e=>{e.preventDefault();const pw=$('#lpw')
       key=k;saltB=v.salt;fid=v.fid;prfB=pr;await makeLocalKey();dk=lk}
     try{d=await dec(dk,v)}catch(err){key=null;fid=null;prfB=null;lk=null;$('#lpw').select();return gmsg('Contraseña incorrecta.')}
     key=k;saltB=v.salt;S=cleanState(d.S);conn=d.conn&&d.conn.repo&&d.conn.token?{repo:String(d.conn.repo),token:String(d.conn.token)}:null;
-    $('#lpw').value='';applyState();gate('');if(conn){setSync('busy');sync()}})});
+    $('#lpw').value='';applyState();gate('');await refreshLocks();if(conn){setSync('busy');sync()}})});
 let resetArm=0;
 $('#lreset').onclick=()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#lreset').textContent='Pulsa otra vez: se borrará todo lo de este iPhone';return}
   localStorage.removeItem(VAULT);$('#lreset').textContent='Borrar los datos de este iPhone';gate('welcome')};
@@ -958,18 +1083,19 @@ function importCSV(txt){
   const h=rows[0].map(x=>x.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''));
   const ix=k=>h.indexOf(k),I={id:ix('id'),mes:ix('mes'),p:ix('persona'),n:ix('nombre'),d:ix('descripcion'),t:ix('tipo'),i:ix('importe')};
   if(I.i<0)throw new Error('El archivo no tiene la columna «importe».');
-  let added=0,updated=0;const t0=Date.now();
+  let added=0,updated=0,skipped=0;const t0=Date.now();
   rows.slice(1).forEach((r,k)=>{const g=j=>j>=0?(r[j]??'').trim():'';
     const imp=parseImp(g(I.i));if(isNaN(imp))return;
+    {const mm0=g(I.mes).match(/(\d{4})\D(\d{1,2})/);if(mm0&&isLocked(+mm0[1],+mm0[2]-1)){skipped++;return}}
     const mm=g(I.mes).match(/(\d{4})\D(\d{1,2})/);const y=mm?+mm[1]:NOW.getFullYear(),mo=mm?+mm[2]-1:NOW.getMonth();
     const who=I.n>=0?g(I.n):g(I.p);let q=I.n>=0?P().find(p=>p.n.toLowerCase()===who.toLowerCase())?.id:personFor(who);
     if(!q){const n=who||'Persona '+(P().length+1);q='p'+uid()+k;S.people.push({id:q,n,u:t0+k,o:t0+k});applyState()}
     const id=g(I.id)||'i'+uid()+k,tipo=normTipo(g(I.t));addTipo(tipo);
     const prev=S.items[id];S.items[id]={id,y,m:Math.min(11,Math.max(0,mo)),q,desc:g(I.d)||tipo,tipo,imp,ts:prev?.ts||t0+k,u:t0+k};prev?updated++:added++});
-  return {added,updated};
+  return {added,updated,skipped};
 }
 $('#fin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const r=importCSV(await f.text());changed();toast(`${r.added} gastos importados${r.updated?`, ${r.updated} actualizados`:''}.`)}catch(err){toast(err.message||'No se pudo leer el archivo.')}};
+  try{const r=importCSV(await f.text());changed();toast(`${r.added} gastos importados${r.updated?`, ${r.updated} actualizados`:''}${r.skipped?`; ${r.skipped} de meses cerrados no se han tocado`:''}.`)}catch(err){toast(err.message||'No se pudo leer el archivo.')}};
 $('#imp').onclick=()=>$('#fin').click();
 async function exportCSV(){
   const name=`gastos-comunes-${NOW.getFullYear()}-${pad(NOW.getMonth()+1)}-${pad(NOW.getDate())}.csv`;
