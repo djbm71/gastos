@@ -61,7 +61,7 @@ header.band{border-bottom:1px solid var(--line);padding-bottom:14px;padding-top:
 /* month */
 .mgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}}
-.entry{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 110px auto;gap:8px;align-items:center;background:var(--soft);padding:10px;border-radius:14px;border:1px solid var(--line)}
+.entry{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 210px auto;gap:8px;align-items:center;background:var(--soft);padding:10px;border-radius:14px;border:1px solid var(--line)}
 .entry .who{grid-column:1/-1}
 @media(max-width:700px){.entry{grid-template-columns:1fr 1fr}#ndesc,.entry .add{grid-column:1/-1}}
 .entry input{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;font-size:16px;width:100%}
@@ -176,6 +176,13 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
 .mbox{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;width:min(520px,100%);box-shadow:0 20px 60px #0006}
 .mbox h2{font-size:22px}.mbox p{margin:0 0 10px}
 @media(min-width:700px){#modal{place-items:center}}
+:root{--pos:light-dark(#1f7a4d,#4cc38a)}
+.amtw{display:flex;gap:6px;min-width:0}.amtw input{flex:1;min-width:0}
+.sgn{flex:none;border:1px solid var(--line);background:var(--field);border-radius:10px;min-height:46px;padding:0 10px;font-weight:600;color:var(--mut);font-size:15px}
+.sgn[aria-pressed=true]{background:var(--pos);border-color:var(--pos);color:#fff}
+.amtc{display:flex;align-items:center;gap:2px}.sg{border:0;background:none;color:var(--mut);width:34px;height:40px;border-radius:8px;font-size:17px;flex:none}
+.neg,.led input.neg{color:var(--pos)!important;font-weight:600}
+.inc{font-size:12px;color:var(--pos);font-weight:600;margin-left:4px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -292,13 +299,13 @@ footer details>summary{font-weight:600;padding:8px 0;font-size:18px}
         <div class="who" role="group" aria-label="Quién paga" id="who"></div>
         <input id="ndesc" placeholder="Descripción" list="descs" aria-label="Descripción" autocapitalize="sentences">
         <input id="ntipo" placeholder="Tipo" list="tipos" aria-label="Tipo de gasto" autocapitalize="sentences">
-        <input id="nimp" inputmode="decimal" placeholder="0,00 €" aria-label="Importe en euros" style="text-align:right" enterkeyhint="done">
+        <div class="amtw"><button type="button" class="sgn" id="nsign" aria-pressed="false" title="Cambiar entre gasto e ingreso">Gasto</button><input id="nimp" inputmode="decimal" placeholder="0,00 €" aria-label="Importe en euros" style="text-align:right" enterkeyhint="done"></div>
         <button class="add" type="submit">Añadir</button>
       </form>
-      <p class="hint">Enter añade y vuelve a Descripción · si repites una descripción, el tipo se rellena solo.</p>
+      <p class="hint">Enter añade y vuelve a Descripción · si repites una descripción, el tipo y si es gasto o ingreso se rellenan solos · pulsa «Gasto» para apuntar un ingreso (por ejemplo, un alquiler cobrado).</p>
       <details class="paste">
         <summary>Pegar varios gastos de golpe</summary>
-        <p class="sm mut" style="margin:4px 0 8px">Una línea por gasto: <b>descripción; tipo; importe; quién</b>. Quién (número o nombre) es opcional.</p>
+        <p class="sm mut" style="margin:4px 0 8px">Una línea por gasto: <b>descripción; tipo; importe; quién</b>. Quién (número o nombre) es opcional. Los ingresos, con el importe en negativo (−650).</p>
         <textarea id="pastebox" placeholder="Mercadona; Comida; 84,30; 1&#10;Gasolina; Combustible; 62; 2&#10;IBI; Impuestos; 412,50"></textarea>
         <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" type="button" id="pasteadd">Añadir todas</button><span class="sm mut" id="pastemsg"></span></div>
       </details>
@@ -451,7 +458,7 @@ const NOW=new Date();
 const DEF_TIPOS=['Comida','Hogar','Combustible','Impuestos','Ocio','Salud','Ropa','Transporte','Extraescolares','Colegio','Servicios','Seguros','Regalos','Vacaciones','Derramas','Hipoteca','Alquiler','Otros'];
 let items=new Map();
 let cfg={people:[],tipos:DEF_TIPOS.slice(),lastExport:0,snooze:0};
-const st={y:NOW.getFullYear(),m:NOW.getMonth(),view:'mes',who:'',filtro:'',ftipo:'',tsel:'',tap:-1,gate:''};
+const st={y:NOW.getFullYear(),m:NOW.getMonth(),view:'mes',who:'',filtro:'',ftipo:'',tsel:'',tap:-1,gate:'',inc:false};
 let pendList=false,YD=null,lastPT='mouse';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
@@ -582,7 +589,7 @@ function renderSyncInfo(){const i=$('#syncinfo');if(!i)return;
   i.textContent=!conn?'Ahora mismo los gastos solo están en este iPhone.':`Conectado a ${conn.repo}. `+(syncState==='err'?syncMsg:lastSync?'Última sincronización: '+new Date(lastSync).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'')}
 
 /* ---------- ayudas ---------- */
-const parseImp=s=>{s=String(s).replace(/[€\s]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=+s;return isFinite(v)?Math.round(v*100)/100:NaN};
+const parseImp=s=>{s=String(s).replace(/[\u2212\u2010-\u2015\uFE63\uFF0D]/g,'-').replace(/[€\s]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=+s;return isFinite(v)?Math.round(v*100)/100:NaN};
 const numStr=v=>v.toFixed(2).replace('.',',');
 const P=()=>cfg.people;
 const pIdx=id=>P().findIndex(p=>p.id===id);
@@ -653,12 +660,12 @@ function renderMes(){
   else if(!trs.length)head='<div class="big">Cuentas igualadas</div>';
   else if(trs.length===1)head=`<div class="big">${trHtml(trs[0])}</div>`;
   else head=`<div class="big">${trs.length} pagos para igualar</div><ul class="tlist">${trs.map(t=>`<li>${trHtml(t)}</li>`).join('')}</ul>`;
-  $('#settle').innerHTML=`<div class="mut sm">${cap(MESES[st.m])} ${st.y} · ${mi.length} gasto${mi.length===1?'':'s'}</div>${head}
+  $('#settle').innerHTML=`<div class="mut sm">${cap(MESES[st.m])} ${st.y} · ${mi.length} apunte${mi.length===1?'':'s'}</div>${head}
     ${P().map(p=>`<div class="prow"><span>${esc(p.n)}</span><div class="track"><i style="width:${((s[p.id]||0)/mx*100).toFixed(1)}%;background:${pcol(p.id)}"></i></div><span class="r">${fm(s[p.id])}</span></div>`).join('')}
-    <div class="prow" style="border-top:1px solid var(--line);padding-top:8px"><span class="mut">Total</span><span class="mut sm">a cada uno le toca ${fm(T/P().length)}</span><b class="r">${fm(T)}</b></div>`;
+    ${mi.some(i=>i.imp<0)?`<div class="mut sm" style="margin-top:8px">Gastos ${fm(mi.filter(i=>i.imp>0).reduce((a,i)=>a+i.imp,0))} · <span class="neg">Ingresos ${fm(mi.filter(i=>i.imp<0).reduce((a,i)=>a+i.imp,0))}</span></div>`:''}<div class="prow" style="border-top:1px solid var(--line);padding-top:8px"><span class="mut">${mi.some(i=>i.imp<0)?'Neto':'Total'}</span><span class="mut sm">a cada uno le toca ${fm(T/P().length)}</span><b class="r">${fm(T)}</b></div>`;
   const tm=new Map();mi.forEach(i=>tm.set(i.tipo,(tm.get(i.tipo)||0)+i.imp));
-  const ta=[...tm].sort((x,y)=>y[1]-x[1]),tmx=ta.length?ta[0][1]:1;
-  $('#mtipos').innerHTML=ta.length?ta.map(([t,v])=>`<button class="trow${st.ftipo===t?' on':''}" data-t="${esc(t)}"><span class="n"><span class="sw" style="background:${tcol(t)}"></span>${esc(t)}</span><span class="r">${fm(v)} <span class="mut sm">${(v/T*100).toFixed(0)}%</span></span><span class="track"><i style="width:${(v/tmx*100).toFixed(1)}%;background:${tcol(t)}"></i></span></button>`).join('')+'<p class="sm mut" style="margin:8px 8px 0">Pulsa un tipo para filtrar la lista.</p>':'<p class="mut sm">Los tipos aparecerán aquí en cuanto añadas gastos.</p>';
+  const ta=[...tm].sort((x,y)=>(y[1]>0)-(x[1]>0)||Math.abs(y[1])-Math.abs(x[1])),tmx=Math.max(1,...ta.map(x=>Math.abs(x[1]))),G=ta.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
+  $('#mtipos').innerHTML=ta.length?ta.map(([t,v])=>`<button class="trow${st.ftipo===t?' on':''}" data-t="${esc(t)}"><span class="n"><span class="sw" style="background:${tcol(t)}"></span>${esc(t)}${v<0?'<span class="inc">ingreso</span>':''}</span><span class="r${v<0?' neg':''}">${fm(v)} ${v>0&&G?`<span class="mut sm">${(v/G*100).toFixed(0)}%</span>`:''}</span><span class="track"><i style="width:${(Math.abs(v)/tmx*100).toFixed(1)}%;background:${v<0?'var(--pos)':tcol(t)}"></i></span></button>`).join('')+'<p class="sm mut" style="margin:8px 8px 0">Pulsa un tipo para filtrar la lista.'+(ta.some(x=>x[1]<0)?' Los porcentajes son sobre los gastos.':'')+'</p>':'<p class="mut sm">Los tipos aparecerán aquí en cuanto añadas gastos.</p>';
   $('#fchip').innerHTML=st.ftipo?`<span class="chip">Tipo: ${esc(st.ftipo)}<button id="fclr" aria-label="Quitar filtro">×</button></span>`:'';
   $('#ltit').textContent='Gastos de '+MESES[st.m];
   const lk=isLocked(st.y,st.m),L=S.locks[mk(st.y,st.m)];
@@ -681,12 +688,12 @@ function renderList(){
     <td><span class="qb" style="background:${pcol(i.q)}">${esc(pName(i.q))}</span></td>
     <td><span class="cell">${esc(i.desc)}</span></td>
     <td><div class="tcell"><span class="sw" style="background:${tcol(i.tipo)}"></span><span class="cell">${esc(i.tipo)}</span></div></td>
-    <td><span class="cell num">${numStr(i.imp)}</span></td><td><span class="lk" aria-label="Bloqueado">${LOCK}</span></td></tr>`).join('');
+    <td><span class="cell num${i.imp<0?' neg':''}">${numStr(i.imp)}</span></td><td><span class="lk" aria-label="Bloqueado">${LOCK}</span></td></tr>`).join('');
   else L.innerHTML=rows.map(i=>`<tr data-id="${esc(i.id)}">
     <td><button type="button" class="qb" data-act="q" style="background:${pcol(i.q)}" title="Cambiar quién pagó">${esc(pName(i.q))}</button></td>
     <td><input data-f="desc" value="${esc(i.desc)}" aria-label="Descripción"></td>
     <td><div class="tcell"><span class="sw" style="background:${tcol(i.tipo)}"></span><input data-f="tipo" list="tipos" value="${esc(i.tipo)}" aria-label="Tipo"></div></td>
-    <td><input class="num" data-f="imp" value="${numStr(i.imp)}" inputmode="decimal" aria-label="Importe"></td>
+    <td><div class="amtc"><button type="button" class="sg" data-act="sign" title="Cambiar entre gasto e ingreso" aria-label="Cambiar entre gasto e ingreso">±</button><input class="num${i.imp<0?' neg':''}" data-f="imp" value="${numStr(i.imp)}" inputmode="decimal" aria-label="Importe"></div></td>
     <td><button type="button" class="x" data-act="del" aria-label="Borrar gasto">×</button></td></tr>`).join('');
   const s=sums(rows);
   $('#lfoot').innerHTML=`<tr><td colspan="3">${P().map(p=>`<span style="color:${pcol(p.id)}">●</span> ${esc(p.n)} ${fm(s[p.id])}`).join(' &nbsp; ')}${rows.length<monthItems().length?' <span class="mut sm">(filtrado)</span>':''}</td><td class="r">${fm(tot(s))}</td><td></td></tr>`;
@@ -705,9 +712,9 @@ function computeYear(){
   return {its,mon,tipos,nMes,nYrs:yrs.size||1,tot:sums(its),media:mesesF?ftot/mesesF:0};
 }
 function renderAnio(){
-  YD=computeYear();const s=YD.tot,T=tot(s),trs=transfers(s);
-  const kp=[['Gasto total '+st.y,fm0(T),YD.its.length+' gastos']];
-  P().forEach(p=>kp.push([p.n,fm0(s[p.id]),T?((s[p.id]||0)/T*100).toFixed(0)+'% del total':'—',pcol(p.id)]));
+  YD=computeYear();const s=YD.tot,T=tot(s),trs=transfers(s),G=YD.tipos.filter(o=>o.v>0).reduce((a,o)=>a+o.v,0),I=YD.its.filter(i=>i.imp<0).reduce((a,i)=>a+i.imp,0);
+  const kp=[[(I?'Gasto neto ':'Gasto total ')+st.y,fm0(T),I?`gastos ${fm0(YD.its.filter(i=>i.imp>0).reduce((a,i)=>a+i.imp,0))} · ingresos ${fm0(I)}`:YD.its.length+' gastos']];
+  P().forEach(p=>kp.push([p.n,fm0(s[p.id]),T>0?((s[p.id]||0)/T*100).toFixed(0)+'% del '+(I?'neto':'total'):'—',pcol(p.id)]));
   kp.push(['Media mensual',fm0(YD.nMes?T/YD.nMes:0),'sobre '+YD.nMes+' mes'+(YD.nMes===1?'':'es')+' con gastos']);
   kp.push(['Ajuste del año',!T?'—':!trs.length?'Igualados':trs.length===1?fm0(trs[0].a):trs.length+' pagos',!T?'sin datos':trs.length?trs.map(t=>trs.length===1?`${pName(t.from)} a ${pName(t.to)}`:trTxt(t)).join(' · ')+' (si no se compensa mes a mes)':'nadie debe nada']);
   $('#kpis').innerHTML=kp.map(([k,v,sub,c])=>`<div class="kpi"><div class="k">${c?`<span class="sw" style="background:${c};margin-right:6px"></span>`:''}${esc(k)}</div><div class="v">${esc(v)}</div><div class="k">${esc(sub)}</div></div>`).join('');
@@ -717,12 +724,13 @@ function renderAnio(){
   const pl=P().map(p=>`<span><span class="sw" style="background:${pcol(p.id)}"></span>${esc(p.n)}</span>`).join('');
   $('#lg1').innerHTML=pl+`<span>┄ media mensual</span><span>${lastPT==='mouse'?'Pulsa':'Toca dos veces'} un mes para abrirlo</span>`;
   $('#lg3').innerHTML=pl+'<span>Arriba: pagó de más · abajo: pagó de menos</span>';
-  $('#dleg').innerHTML=YD.tipos.length?YD.tipos.map(o=>`<button class="trow${st.tsel===o.t?' on':''}" data-t="${esc(o.t)}" style="padding:4px 8px"><span class="n"><span class="sw" style="background:${tcol(o.t)}"></span>${esc(o.t)}</span><span class="r sm">${fm0(o.v)} <span class="mut">${(o.v/T*100).toFixed(0)}%</span></span></button>`).join(''):'<p class="mut sm">Sin gastos este año.</p>';
-  const hmx=Math.max(1,...YD.tipos.flatMap(o=>o.mm));
-  $('#heat').innerHTML=YD.tipos.length?`<thead><tr><th></th>${MC.map((m,i)=>`<th${i===NOW.getMonth()&&st.y===NOW.getFullYear()?' style="color:var(--ink)"':''}>${m}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${YD.tipos.map(o=>`<tr class="${st.tsel?(st.tsel===o.t?'on':'dim'):''}"><th class="tn" data-t="${esc(o.t)}"><span class="sw" style="background:${tcol(o.t)};margin-right:6px"></span>${esc(o.t)}</th>${o.mm.map((v,i)=>{const p=v?Math.round(12+Math.sqrt(v/hmx)*80):0;return `<td class="c${p>55?' hi':''}" data-t="${esc(o.t)}" data-m="${i}" data-v="${v}" style="background:${v?`color-mix(in oklab,var(--seq) ${p}%,var(--bg))`:'var(--soft)'}">${v?(v>=1000?(v/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+'k':Math.round(v)):''}</td>`}).join('')}<th class="r">${fm0(o.v)}</th></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Sin gastos este año.</td></tr></tbody>';
+  const pos=YD.tipos.filter(o=>o.v>0),negs=YD.tipos.filter(o=>o.v<0),drow=o=>`<button class="trow${st.tsel===o.t?' on':''}" data-t="${esc(o.t)}" style="padding:4px 8px"><span class="n"><span class="sw" style="background:${tcol(o.t)}"></span>${esc(o.t)}</span><span class="r sm${o.v<0?' neg':''}">${fm0(o.v)} ${o.v>0&&G?`<span class="mut">${(o.v/G*100).toFixed(0)}%</span>`:''}</span></button>`;
+  $('#dleg').innerHTML=YD.tipos.length?pos.map(drow).join('')+(negs.length?'<p class="sm mut" style="margin:10px 8px 2px">Ingresos (no entran en el gráfico):</p>'+negs.map(drow).join(''):''):'<p class="mut sm">Sin gastos este año.</p>';
+  const hmx=Math.max(1,...YD.tipos.flatMap(o=>o.mm.map(Math.abs)));
+  $('#heat').innerHTML=YD.tipos.length?`<thead><tr><th></th>${MC.map((m,i)=>`<th${i===NOW.getMonth()&&st.y===NOW.getFullYear()?' style="color:var(--ink)"':''}>${m}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${YD.tipos.map(o=>`<tr class="${st.tsel?(st.tsel===o.t?'on':'dim'):''}"><th class="tn" data-t="${esc(o.t)}"><span class="sw" style="background:${tcol(o.t)};margin-right:6px"></span>${esc(o.t)}</th>${o.mm.map((v,i)=>{const a=Math.abs(v),p=a?Math.round(12+Math.sqrt(a/hmx)*80):0;return `<td class="c${p>55?' hi':''}" data-t="${esc(o.t)}" data-m="${i}" data-v="${v}" style="background:${v?`color-mix(in oklab,var(${v<0?'--pos':'--seq'}) ${p}%,var(--bg))`:'var(--soft)'}">${v?(v<0?'−':'')+(a>=1000?(a/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+'k':Math.round(a)):''}</td>`}).join('')}<th class="r">${fm0(o.v)}</th></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Sin gastos este año.</td></tr></tbody>';
   {const sc=$('#heat').parentElement;if(st.y===NOW.getFullYear())requestAnimationFrame(()=>{sc.scrollLeft=Math.max(0,(NOW.getMonth()-3)*50)})}
-  $('#mednote').textContent=`Media mensual = total del tipo en ${st.y} ÷ ${YD.nMes||0} ${YD.nMes===1?'mes':'meses'} con gastos. Media anual = total histórico del tipo ÷ ${YD.nYrs} año${YD.nYrs===1?'':'s'} con datos.`;
-  $('#med').innerHTML=YD.tipos.length?`<thead><tr><th>Tipo</th><th class="r">Total ${st.y}</th><th class="r">%</th><th class="r">Media mensual</th><th class="r">Media anual</th><th>Quién lo paga</th></tr></thead><tbody>${YD.tipos.map(o=>`<tr class="${st.tsel===o.t?'on':''}"><td><span class="sw" style="background:${tcol(o.t)};margin-right:8px"></span>${esc(o.t)}</td><td class="r">${fm(o.v)}</td><td class="r mut">${(o.v/T*100).toFixed(1)}%</td><td class="r"><b>${fm(YD.nMes?o.v/YD.nMes:0)}</b></td><td class="r"><b>${fm(o.h/YD.nYrs)}</b></td><td><div class="split" title="${esc(P().map(p=>p.n+' '+fm(o.q[p.id]||0)).join(' · '))}">${P().filter(p=>o.q[p.id]).map(p=>`<i style="flex:${o.q[p.id]};background:${pcol(p.id)}"></i>`).join('')}</div></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="r">${fm(T)}</td><td class="r">100%</td><td class="r">${fm(YD.nMes?T/YD.nMes:0)}</td><td class="r">${fm(all().reduce((a,i)=>a+i.imp,0)/YD.nYrs)}</td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Sin gastos este año.</td></tr></tbody>';
+  $('#mednote').textContent=`Los ingresos restan. Media mensual = total del tipo en ${st.y} ÷ ${YD.nMes||0} ${YD.nMes===1?'mes':'meses'} con gastos. Media anual = total histórico del tipo ÷ ${YD.nYrs} año${YD.nYrs===1?'':'s'} con datos.`;
+  $('#med').innerHTML=YD.tipos.length?`<thead><tr><th>Tipo</th><th class="r">Total ${st.y}</th><th class="r">% de gastos</th><th class="r">Media mensual</th><th class="r">Media anual</th><th>Quién lo paga</th></tr></thead><tbody>${YD.tipos.map(o=>`<tr class="${st.tsel===o.t?'on':''}"><td><span class="sw" style="background:${tcol(o.t)};margin-right:8px"></span>${esc(o.t)}</td><td class="r${o.v<0?' neg':''}">${fm(o.v)}</td><td class="r mut">${o.v>0&&G?(o.v/G*100).toFixed(1)+'%':o.v<0?'<span class="neg">ingreso</span>':''}</td><td class="r"><b>${fm(YD.nMes?o.v/YD.nMes:0)}</b></td><td class="r"><b>${fm(o.h/YD.nYrs)}</b></td><td><div class="split" title="${esc(P().map(p=>p.n+' '+fm(o.q[p.id]||0)).join(' · '))}">${P().filter(p=>o.q[p.id]).map(p=>`<i style="flex:${Math.abs(o.q[p.id])};background:${pcol(p.id)}"></i>`).join('')}</div></td></tr>`).join('')}</tbody><tfoot><tr><td>${I?'Neto':'Total'}</td><td class="r">${fm(T)}</td><td class="r"></td><td class="r">${fm(YD.nMes?T/YD.nMes:0)}</td><td class="r">${fm(all().reduce((a,i)=>a+i.imp,0)/YD.nYrs)}</td><td></td></tr></tfoot>`:'<tbody><tr><td class="empty">Sin gastos este año.</td></tr></tbody>';
   drawAll();
 }
 
@@ -732,29 +740,32 @@ const tk=v=>Math.abs(v)>=1000?(Math.abs(v)/1000).toLocaleString('es-ES',{maximum
 const emptySvg=(s,W,H,t)=>{s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="tick" style="font-size:14px">${esc(t)}</text>`};
 function drawBars(){
   const s=$('#s1'),W=s.clientWidth,H=s.clientHeight;if(!W||!YD)return;
-  const tots=YD.mon.map(tot),mx=Math.max(...tots);
-  if(!mx)return emptySvg(s,W,H,'Sin gastos'+(st.tsel?' de este tipo':'')+' en '+st.y);
-  const step=nice(mx),top=Math.ceil(mx/step)*step,nar=W<520;
-  const L=nar?30:48,R=nar?6:70,T=12,B=26,iw=W-L-R,ih=H-T-B,bw=iw/12,w=Math.min(bw*.62,44),yv=v=>T+ih-v/top*ih;
+  const up=YD.mon.map(m=>P().reduce((a,p)=>a+Math.max(0,m[p.id]||0),0)),dn=YD.mon.map(m=>P().reduce((a,p)=>a+Math.max(0,-(m[p.id]||0)),0));
+  const mx=Math.max(...up,...dn.map(x=>x*0)),mn=Math.max(...dn);
+  if(!mx&&!mn)return emptySvg(s,W,H,'Sin gastos'+(st.tsel?' de este tipo':'')+' en '+st.y);
+  const step=nice(Math.max(mx,mn)),top=Math.ceil(mx/step)*step,bot=Math.ceil(mn/step)*step,span=top+bot,nar=W<520;
+  const L=nar?30:48,R=nar?6:70,T=12,B=26,iw=W-L-R,ih=H-T-B,bw=iw/12,w=Math.min(bw*.62,44),yv=v=>T+(top-v)/span*ih,z=yv(0);
   let g='';
-  for(let v=0;v<=top+1e-9;v+=step)g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yv(v)}" y2="${yv(v)}"/><text class="tick" x="${L-6}" y="${yv(v)+4}" text-anchor="end">${tk(v)}</text>`;
-  YD.mon.forEach((m,i)=>{const x=L+i*bw+(bw-w)/2;let base=T+ih,first=true;
-    P().forEach(p=>{const v=m[p.id]||0;if(!v)return;const h=v/top*ih,gap=first?0:2;g+=`<rect x="${x}" y="${base-h}" width="${w}" height="${Math.max(h-gap,1)}" rx="3" fill="${pcol(p.id)}"/>`;base-=h;first=false});
+  for(let v=-bot;v<=top+1e-9;v+=step)g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yv(v)}" y2="${yv(v)}"${Math.abs(v)<1e-9&&bot?' style="stroke:var(--mut)"':''}/><text class="tick" x="${L-6}" y="${yv(v)+4}" text-anchor="end">${v<0?'−':''}${tk(v)}</text>`;
+  YD.mon.forEach((m,i)=>{const x=L+i*bw+(bw-w)/2;let bu=z,bd=z,fu=true,fd=true;
+    P().forEach(p=>{const v=m[p.id]||0;if(!v)return;const h=Math.abs(v)/span*ih;
+      if(v>0){const gap=fu?0:2;g+=`<rect x="${x}" y="${bu-h}" width="${w}" height="${Math.max(h-gap,1)}" rx="3" fill="${pcol(p.id)}"/>`;bu-=h;fu=false}
+      else{const gap=fd?0:2;g+=`<rect x="${x}" y="${bd+gap}" width="${w}" height="${Math.max(h-gap,1)}" rx="3" fill="${pcol(p.id)}" fill-opacity=".55"/>`;bd+=h;fd=false}});
     g+=`<text class="tick${i===st.m?' cur':''}" x="${x+w/2}" y="${H-7}" text-anchor="middle">${nar?MC[i][0].toUpperCase():MC[i]}</text>`});
-  if(YD.media){const yy=yv(YD.media);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1.5"/>`;if(!nar)g+=`<text x="${W-R+6}" y="${yy+4}" class="tick" style="fill:var(--ink)">media</text><text x="${W-R+6}" y="${yy+19}" class="tick">${tk(YD.media)} €</text>`}
+  if(YD.media){const yy=yv(YD.media);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1.5"/>`;if(!nar)g+=`<text x="${W-R+6}" y="${yy+4}" class="tick" style="fill:var(--ink)">media</text><text x="${W-R+6}" y="${yy+19}" class="tick">${YD.media<0?'−':''}${tk(YD.media)} €</text>`}
   YD.mon.forEach((_,i)=>g+=`<rect class="hit${st.tap===i?' sel':''}" data-i="${i}" x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}"/>`);
   s.innerHTML=g;
 }
 function arc(cx,cy,r0,r1,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)],l=a1-a0>Math.PI?1:0,[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 ${l} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${l} 0 ${x3} ${y3}Z`}
 function drawDonut(){
   const s=$('#s2'),W=s.clientWidth,H=s.clientHeight;if(!W||!YD)return;
-  const T=tot(YD.tot);if(!T)return emptySvg(s,W,H,'Sin datos');
+  const T=YD.tipos.filter(o=>o.v>0).reduce((a,o)=>a+o.v,0);if(!T)return emptySvg(s,W,H,'Sin gastos');
   const cx=W/2,cy=H/2,r1=Math.min(W,H)/2-6,r0=r1*.6;let a=0,g='';
   YD.tipos.forEach(o=>{const da=o.v/T*Math.PI*2;if(da<=0)return;const full=da>=Math.PI*2-1e-6;
     const path=full?arc(cx,cy,r0,r1,0,Math.PI)+arc(cx,cy,r0,r1,Math.PI,Math.PI*2-1e-4):arc(cx,cy,r0,r1,a,a+da);
     g+=`<path d="${path}" fill="${tcol(o.t)}" stroke="var(--bg)" stroke-width="2" data-t="${esc(o.t)}" style="cursor:pointer;opacity:${st.tsel&&st.tsel!==o.t?.25:1}"/>`;a+=da});
   const sel=st.tsel&&YD.tipos.find(o=>o.t===st.tsel);
-  g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:${Math.max(14,r0*.32)}px;font-weight:700;fill:var(--ink)">${fm0(sel?sel.v:T)}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" class="tick">${sel?esc(sel.t):'total '+st.y}</text>`;
+  g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:${Math.max(14,r0*.32)}px;font-weight:700;fill:var(--ink)">${fm0(sel?sel.v:T)}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" class="tick">${sel?esc(sel.t):'gastos '+st.y}</text>`;
   s.innerHTML=g;
 }
 function drawBal(){
@@ -854,13 +865,15 @@ $('#closem').onclick=askClose;
 /* ---------- alta rápida ---------- */
 $('#who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.who=b.dataset.q;render()});
 $('#nuevo').addEventListener('keydown',e=>{if(e.altKey&&/^Digit[1-9]$/.test(e.code)){const p=P()[+e.code.slice(5)-1];if(p){e.preventDefault();st.who=p.id;render()}}});
-const autoTipo=()=>{const d=$('#ndesc').value.trim().toLowerCase();if(!d||$('#ntipo').value)return;const m=all().filter(i=>i.desc.toLowerCase()===d).sort((a,b)=>b.ts-a.ts)[0];if(m)$('#ntipo').value=m.tipo};
+const setInc=v=>{st.inc=!!v;const b=$('#nsign');b.setAttribute('aria-pressed',st.inc);b.textContent=st.inc?'Ingreso':'Gasto';$('#nimp').placeholder=st.inc?'0,00 € cobrado':'0,00 €'};
+$('#nsign').onclick=()=>setInc(!st.inc);
+const autoTipo=()=>{const d=$('#ndesc').value.trim().toLowerCase();if(!d)return;const m=all().filter(i=>i.desc.toLowerCase()===d).sort((a,b)=>b.ts-a.ts)[0];if(!m)return;if(!$('#ntipo').value)$('#ntipo').value=m.tipo;if(!$('#nimp').value)setInc(m.imp<0)};
 $('#ndesc').addEventListener('change',autoTipo);$('#ndesc').addEventListener('blur',autoTipo);
 $('#nuevo').addEventListener('submit',e=>{e.preventDefault();autoTipo();
-  const imp=parseImp($('#nimp').value);if(!imp){$('#nimp').focus();toast('Escribe un importe, por ejemplo 12,50');return}
+  let imp=parseImp($('#nimp').value);if(imp&&st.inc)imp=-Math.abs(imp);if(!imp){$('#nimp').focus();toast('Escribe un importe, por ejemplo 12,50');return}
   const tipo=normTipo($('#ntipo').value),desc=$('#ndesc').value.trim()||tipo;addTipo(tipo);
   store.add({id:uid(),y:st.y,m:st.m,q:st.who,desc,tipo,imp,ts:Date.now()});
-  $('#ndesc').value='';$('#ntipo').value='';$('#nimp').value='';
+  $('#ndesc').value='';$('#ntipo').value='';$('#nimp').value='';setInc(false);
   if(lastPT==='mouse')$('#ndesc').focus();else{document.activeElement.blur();toast(`Añadido: ${desc} · ${fm(imp)}`)}
 });
 $('#pasteadd').addEventListener('click',()=>{if(isLocked(st.y,st.m))return lockedMsg();
@@ -882,6 +895,7 @@ L.addEventListener('change',e=>{const inp=e.target;if(inp.tagName!=='INPUT')retu
 L.addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')return;if(e.key==='Enter'){e.preventDefault();e.target.blur()}if(e.key==='Escape'){const it=items.get(e.target.closest('tr').dataset.id),f=e.target.dataset.f;if(it)e.target.value=f==='imp'?numStr(it.imp):it[f];e.target.blur()}});
 L.addEventListener('focusout',()=>setTimeout(()=>{if(pendList&&!L.contains(document.activeElement))render()},0));
 L.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('tr')?.dataset.id,it=items.get(id);if(!it)return;
+  if(b.dataset.act==='sign')store.upd(id,{imp:-it.imp});
   if(b.dataset.act==='q'){const k=pIdx(it.q);store.upd(id,{q:P()[(k+1)%P().length].id})}
   if(b.dataset.act==='del'){const copy={...it};store.del(id);toast(`Borrado «${it.desc}» (${fm(it.imp)})`,()=>store.add(copy))}
 });
@@ -905,7 +919,7 @@ $('#heat').addEventListener('click',e=>{const b=e.target.closest('th[data-t]');i
 $('#heat').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('td.c');if(!c||!+c.dataset.v)return hideTip();heatTip(e,c)});
 $('#heat').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
 const s2=$('#s2');
-const donutTip=(e,p)=>{const o=YD.tipos.find(x=>x.t===p.dataset.t),T=tot(YD.tot);showTip(e.clientX,e.clientY,`<b>${esc(o.t)}</b><br>${fm(o.v)} · ${(o.v/T*100).toFixed(1)}%<br>${P().filter(x=>o.q[x.id]).map(x=>esc(x.n)+' '+fm(o.q[x.id])).join('<br>')}`)};
+const donutTip=(e,p)=>{const o=YD.tipos.find(x=>x.t===p.dataset.t),T=YD.tipos.filter(x=>x.v>0).reduce((a,x)=>a+x.v,0);showTip(e.clientX,e.clientY,`<b>${esc(o.t)}</b><br>${fm(o.v)} · ${(o.v/T*100).toFixed(1)}%<br>${P().filter(x=>o.q[x.id]).map(x=>esc(x.n)+' '+fm(o.q[x.id])).join('<br>')}`)};
 s2.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const p=e.target.closest('path');if(!p)return hideTip();donutTip(e,p)});
 s2.addEventListener('pointerleave',hideTip);s2.addEventListener('click',e=>{const p=e.target.closest('path');if(p){selTipo(p.dataset.t);if(lastPT!=='mouse')hideTip()}});
 const monthTip=(e,i)=>{const m=YD.mon[i],T=tot(m),trs=transfers(m);showTip(e.clientX,e.clientY,`<b>${cap(MESES[i])} ${st.y}</b>${st.tsel?' · '+esc(st.tsel):''}<br>${P().map(p=>esc(p.n)+': '+fm(m[p.id])).join('<br>')}<br>Total: <b>${fm(T)}</b>${trs.length?'<br>'+trs.map(t=>esc(trTxt(t))).join('<br>'):''}${lastPT!=='mouse'?'<br><i>Toca otra vez para abrir el mes</i>':''}`)};
